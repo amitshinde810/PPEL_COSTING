@@ -1,0 +1,468 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeFile="main.master.cs" Inherits="main" %>
+
+<%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="asp" %>
+<!DOCTYPE html>
+<html lang="en" class="no-js" xmlns="http://www.w3.org/1999/xhtml">
+<head id="Hhead1" runat="server">
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Core CSS -->
+    <link href="<%= ResolveUrl("~/assets/plugins/font-awesome/css/font-awesome.min.css") %>"
+        rel="stylesheet" type="text/css" />
+    <link href="<%= ResolveUrl("~/assets/plugins/bootstrap/css/bootstrap.min.css") %>"
+        rel="stylesheet" type="text/css" />
+    <link href="<%= ResolveUrl("~/assets/plugins/uniform/css/uniform.default.css") %>"
+        rel="stylesheet" type="text/css" />
+    <!-- Plugin CSS -->
+    <link href="<%= ResolveUrl("~/assets/plugins/select2/select2.css") %>" rel="stylesheet"
+        type="text/css" />
+    <link href="<%= ResolveUrl("~/assets/plugins/gritter/css/jquery.gritter.css") %>"
+        rel="stylesheet" type="text/css" />
+    <link href="<%= ResolveUrl("~/assets/plugins/bootstrap-daterangepicker/daterangepicker-bs3.css") %>"
+        rel="stylesheet" type="text/css" />
+    <link href="<%= ResolveUrl("~/assets/plugins/bootstrap-datepicker/css/datepicker.css") %>"
+        rel="stylesheet" type="text/css" />
+    <link href="<%= ResolveUrl("~/assets/plugins/bootstrap-datetimepicker/css/datetimepicker.css") %>"
+        rel="stylesheet" type="text/css" />
+    <link href="<%= ResolveUrl("~/assets/plugins/jquery-easy-pie-chart/jquery.easy-pie-chart.css") %>"
+        rel="stylesheet" type="text/css" />
+    <!-- Theme CSS -->
+    <link href="<%= ResolveUrl("~/assets/css/style-metronic.css") %>" rel="stylesheet"
+        type="text/css" />
+    <link href="<%= ResolveUrl("~/assets/css/style.css") %>" rel="stylesheet" type="text/css" />
+    <link href="<%= ResolveUrl("~/assets/css/style-responsive.css") %>" rel="stylesheet"
+        type="text/css" />
+    <link href="<%= ResolveUrl("~/assets/css/plugins.css") %>" rel="stylesheet" type="text/css" />
+    <link href="<%= ResolveUrl("~/assets/css/themes/default.css") %>" rel="stylesheet"
+        type="text/css" />
+    <link href="<%= ResolveUrl("~/assets/css/custom.css") %>" rel="stylesheet" type="text/css" />
+    <link rel="shortcut icon" href="<%= ResolveUrl("~/assets/PPE_icon_256x256.ico") %>" />
+    <!-- Master Page CSS -->
+    <style type="text/css">
+        html, body
+        {
+            min-height: 100%;
+        }
+        body.page-header-fixed
+        {
+            padding-top: 50px;
+        }
+        /* Top header */.header.navbar-fixed-top
+        {
+            z-index: 1030;
+            min-height: 50px;
+        }
+        .header .header-inner
+        {
+            min-height: 50px;
+        }
+        /* LEFT VERTICAL MENU */.header #menu
+        {
+            position: fixed;
+            top: 50px;
+            left: 0;
+            bottom: 0;
+            width: 220px;
+            background: #2d3e50;
+            overflow: auto;
+            z-index: 1020;
+        }
+        /* Override Bootstrap horizontal navigation */.header #menu ul.nav, .header #menu ul.nav.navbar-nav
+        {
+            display: block;
+            float: none;
+            width: 220px;
+            margin: 0;
+            padding: 0;
+            background: #2d3e50;
+        }
+        .header #menu ul.nav > li
+        {
+            display: block;
+            float: none;
+            clear: both;
+            position: relative;
+            width: 220px;
+            margin: 0;
+            padding: 0;
+            border-bottom: 1px solid #3b4e60;
+        }
+        .header #menu ul.nav > li > a
+        {
+            display: block;
+            width: 220px;
+            padding: 14px 12px;
+            color: #ffffff;
+            background: #2d3e50;
+            text-decoration: none;
+            white-space: normal;
+            border: none;
+        }
+        .header #menu ul.nav > li > a:hover, .header #menu ul.nav > li > a:focus
+        {
+            background: #e02222;
+            color: #ffffff;
+        }
+        .header #menu ul.nav > li.menu-open > a
+        {
+            background: #e02222;
+            color: #ffffff;
+        }
+        .header #menu ul.nav > li > a i
+        {
+            width: 20px;
+            text-align: center;
+            margin-right: 5px;
+        }
+        /* Menu arrow */.header #menu .menu-arrow
+        {
+            float: right;
+            width: auto;
+            margin-top: 3px;
+            margin-right: 0;
+        }
+        /* SUBMENU: hidden initially */.header #menu ul.nav > li > ul.submenu
+        {
+            display: none;
+            position: static;
+            float: none;
+            width: 220px;
+            margin: 0;
+            padding: 0;
+            background: #243342;
+            border: none;
+            list-style: none;
+        }
+        /* Expanded submenu */.header #menu ul.nav > li.menu-open > ul.submenu
+        {
+            display: block;
+        }
+        .header #menu ul.submenu > li
+        {
+            display: block;
+            float: none;
+            clear: both;
+            width: 220px;
+            margin: 0;
+            padding: 0;
+            border-bottom: 1px solid #34495e;
+        }
+        .header #menu ul.submenu > li > a
+        {
+            display: block;
+            width: 220px;
+            padding: 11px 10px 11px 35px;
+            color: #ffffff;
+            background: #243342;
+            font-size: 12px;
+            text-decoration: none;
+            white-space: normal;
+        }
+        .header #menu ul.submenu > li > a:hover
+        {
+            background: #455a6e;
+            color: #ffffff;
+        }
+        /* RIGHT USER MENU */.header .navbar-nav.pull-right
+        {
+            margin-right: 0;
+        }
+        .header .navbar-nav.pull-right > li
+        {
+            float: left;
+        }
+        /* PAGE CONTENT */.page-container
+        {
+            margin-left: 220px;
+            margin-top: 0;
+            padding-top: 0;
+        }
+        /* FOOTER */.footer
+        {
+            margin-left: 220px;
+        }
+        /* Mobile menu hidden on desktop */@media screen and (min-width: 768px)
+        {
+            .header #menu
+            {
+                display: block;
+            }
+            .page-sidebar
+            {
+                display: none;
+            }
+            .header .navbar-toggle
+            {
+                display: none;
+            }
+        }
+        /* MOBILE LAYOUT */@media screen and (max-width: 767px)
+        {
+            .header #menu
+            {
+                display: none;
+            }
+            .header .navbar-toggle
+            {
+                display: block;
+            }
+            .page-container
+            {
+                margin-left: 0;
+            }
+            .footer
+            {
+                margin-left: 0;
+            }
+            /* Mobile navigation */    #mobileMenu
+            {
+                position: relative;
+                width: 100%;
+                background: #2d3e50;
+                border: none;
+            }
+            #mobileMenu ul.page-sidebar-menu
+            {
+                display: block;
+                margin: 0;
+                padding: 0;
+                background: #2d3e50;
+            }
+            #mobileMenu ul.page-sidebar-menu > li
+            {
+                display: block;
+                float: none;
+                width: 100%;
+            }
+            #mobileMenu ul.page-sidebar-menu > li > a
+            {
+                display: block;
+                padding: 12px 15px;
+                color: #ffffff;
+            }
+            #mobileMenu ul.submenu
+            {
+                display: none;
+                list-style: none;
+                margin: 0;
+                padding: 0;
+                background: #243342;
+            }
+            #mobileMenu li.menu-open > ul.submenu
+            {
+                display: block;
+            }
+            #mobileMenu ul.submenu a
+            {
+                display: block;
+                padding: 11px 10px 11px 35px;
+                color: #ffffff;
+            }
+        }
+    </style>
+    <asp:ContentPlaceHolder ID="head" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body class="page-header-fixed page-full-width">
+    <form id="form1" runat="server">
+    <asp:ScriptManager ID="ScriptManager1" runat="server">
+    </asp:ScriptManager>
+    <!-- HEADER -->
+    <div class="header navbar navbar-inverse navbar-fixed-top">
+        <div class="header-inner">
+            <!-- DESKTOP VERTICAL MENU -->
+            <div id="menu">
+                <ul class="nav navbar-nav" runat="server" id="Menus">
+                    <!-- DASHBOARD -->
+                    <li runat="server" id="Dashboard"><a id="lnkDashboard" href="~/Masters/ADD/Dashboard.aspx"
+                        runat="server"><i class="fa fa-home"></i>Dashboard </a></li>
+                    <!-- MASTERS -->
+                    <li id="Masters" runat="server"><a href="#" onclick="return toggleMenu(this);"><i
+                        class="fa fa-leaf"></i>Masters <i class="fa fa-angle-down menu-arrow"></i></a>
+                        <ul class="submenu">
+                            <li><a id="PM" href="~/COSTING/VIEW/ProcessMaster.aspx" runat="server"><i class="fa fa-circle-o">
+                            </i>Process Master </a></li>
+                            <li><a id="EM" href="~/COSTING/VIEW/ElementMaster.aspx" runat="server"><i class="fa fa-circle-o">
+                            </i>Element Master </a></li>
+                            <li><a id="StdProd" href="~/COSTING/VIEW/StdProdMaster.aspx" runat="server"><i class="fa fa-circle-o">
+                            </i>STD PROD Master</a></li>
+                            <li><a id="CM" href="~/COSTING/VIEW/CustomerMaster.aspx" runat="server"><i class="fa fa-circle-o">
+                            </i>Cistomer Master </a></li>
+                            <li><a id="IM" href="~/COSTING/VIEW/ItemMaster.aspx" runat="server"><i class="fa fa-circle-o">
+                            </i>Item Master </a></li>
+                            <li><a id="ROUTE" href="~/COSTING/VIEW/Routing.aspx" runat="server"><i class="fa fa-circle-o">
+                            </i>Routing</a></li>
+                            <li><a id="RMWAP" href="~/COSTING/VIEW/RMWAPPrice.aspx" runat="server"><i class="fa fa-circle-o">
+                            </i>RM WAP PRICE</a></li>
+                            <!-- Add your actual master page links here -->
+                        </ul>
+                    </li>
+                    <!-- TRANSACTION -->
+                    <li id="Purchase" runat="server"><a href="#" onclick="return toggleMenu(this);"><i
+                        class="fa fa-exchange"></i>Transaction <i class="fa fa-angle-down menu-arrow"></i>
+                    </a>
+                        <ul class="submenu">
+                            <li><a id="A2" href="~/Masters/ADD/PurchaseDefault.aspx" runat="server"><i class="fa fa-circle-o">
+                            </i>Transaction Home </a></li>
+                            <!-- Add your actual transaction page links here -->
+                        </ul>
+                    </li>
+                    <!-- REPORT -->
+                    <li id="Production" runat="server"><a href="#" onclick="return toggleMenu(this);"><i
+                        class="fa fa-bar-chart"></i>Report <i class="fa fa-angle-down menu-arrow"></i></a>
+                        <ul class="submenu">
+                            <li><a id="A3" href="~/Masters/ADD/ProductionDefault.aspx" runat="server"><i class="fa fa-circle-o">
+                            </i>Reports Home </a></li>
+                            <!-- Add your actual report page links here -->
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+            <!-- MOBILE MENU BUTTON -->
+            <a href="#mobileMenu" class="navbar-toggle" data-toggle="collapse" data-target="#mobileMenu"
+                aria-label="Toggle navigation">
+                <img src="<%= ResolveUrl("~/assets/img/menu-toggler.png") %>" alt="Menu" />
+            </a>
+            <!-- USER MENU -->
+            <ul class="nav navbar-nav pull-right">
+                <li class="dropdown user"><a href="#" class="dropdown-toggle" data-toggle="dropdown"
+                    data-hover="dropdown" data-close-others="true"><span class="username">
+                        <asp:Label ID="lblUserName" runat="server" Text="">
+                        </asp:Label>
+                    </span><i class="fa fa-angle-down"></i></a>
+                    <ul class="dropdown-menu">
+                        <li id="Adminstrator" runat="server"><a id="lnkAdministrator" href="~/Admin/Default.aspx"
+                            runat="server"><i class="fa fa-user"></i>Administrator </a></li>
+                        <li id="UserProfile" runat="server"><a id="lnkUserProfile" href="~/UserProfile.aspx"
+                            runat="server"><i class="fa fa-edit"></i>User Profile </a></li>
+                        <li><a href="javascript:;" id="trigger_fullscreen"><i class="fa fa-arrows-alt"></i>Full
+                            Screen </a></li>
+                        <li><a id="lnkLockScreen" href="Lock.aspx" runat="server"><i class="fa fa-lock"></i>
+                            Lock Screen </a></li>
+                        <li>
+                            <asp:LinkButton runat="server" ID="lnklogout" OnClick="lnk_logout">
+
+                                    <i class="fa fa-key"></i>
+                                    Logout
+
+                            </asp:LinkButton>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <!-- MAIN CONTAINER -->
+    <div class="page-container">
+        <!-- MOBILE NAVIGATION -->
+        <div id="mobileMenu" class="page-sidebar navbar-collapse collapse">
+            <ul class="page-sidebar-menu visible-sm visible-xs">
+                <li id="Dashboard1MV" runat="server"><a id="lnkMobileDashboard" href="~/Masters/ADD/Dashboard.aspx"
+                    runat="server"><i class="fa fa-home"></i>Dashboard </a></li>
+                <li id="Masters1MV" runat="server"><a href="#" onclick="return toggleMenu(this);"><i
+                    class="fa fa-leaf"></i>Masters <i class="fa fa-angle-down menu-arrow"></i></a>
+                    <ul class="submenu">
+                        <li><a id="A4" href="~/Masters/ADD/MasterDefault.aspx" runat="server">Masters Home </a>
+                        </li>
+                    </ul>
+                </li>
+                <li id="Purchase1MV" runat="server"><a href="#" onclick="return toggleMenu(this);"><i
+                    class="fa fa-exchange"></i>Transaction <i class="fa fa-angle-down menu-arrow"></i>
+                </a>
+                    <ul class="submenu">
+                        <li><a id="A5" href="~/Masters/ADD/PurchaseDefault.aspx" runat="server">Transaction
+                            Home </a></li>
+                    </ul>
+                </li>
+                <li id="Production1MV" runat="server"><a href="#" onclick="return toggleMenu(this);">
+                    <i class="fa fa-bar-chart"></i>Report <i class="fa fa-angle-down menu-arrow"></i>
+                </a>
+                    <ul class="submenu">
+                        <li><a id="A6" href="~/Masters/ADD/ProductionDefault.aspx" runat="server">Reports Home
+                        </a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+        <!-- PAGE CONTENT -->
+        <asp:ContentPlaceHolder ID="body" runat="server">
+        </asp:ContentPlaceHolder>
+    </div>
+    <!-- FOOTER -->
+    <div class="footer">
+        <div class="footer-inner">
+            2026 &copy; Poojaa Precision Engg. Limited. ALL Rights Reserved.
+        </div>
+        <div class="footer-tools">
+            <span id="up" class="go-top"><i class="fa fa-angle-up"></i></span>
+        </div>
+    </div>
+    </form>
+    <!-- SUBMENU SCRIPT -->
+
+    <script type="text/javascript">
+
+        function toggleMenu(link) {
+
+            var parent = link.parentNode;
+            var root = link;
+            var items;
+            var i;
+            var className;
+
+            /* Find desktop or mobile menu */
+            while (root != null &&
+                   root.id != "menu" &&
+                   root.id != "mobileMenu") {
+
+                root = root.parentNode;
+            }
+
+            /* Close other expanded parent menus */
+            if (root != null) {
+
+                items = root.getElementsByTagName("li");
+
+                for (i = 0; i < items.length; i++) {
+
+                    if (items[i] != parent) {
+
+                        className = items[i].className || "";
+
+                        if ((" " + className + " ").indexOf(" menu-open ") >= 0) {
+
+                            items[i].className =
+                                className.replace("menu-open", "");
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+            /* Toggle the clicked menu */
+            className = parent.className || "";
+
+            if ((" " + className + " ").indexOf(" menu-open ") >= 0) {
+
+                parent.className =
+                    className.replace("menu-open", "");
+
+            } else {
+
+                parent.className =
+                    className + " menu-open";
+
+            }
+
+            return false;
+
+        }
+
+    </script>
+
+</body>
+</html>

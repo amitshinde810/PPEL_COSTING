@@ -1,0 +1,19 @@
+﻿.btn-submit {
+    background: #e63946;
+    border: none;
+    padding: 11px 30px;
+    border-radius: 50px;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: .5px;
+    cursor: pointer;
+    transition: .35s;
+}
+.btn-submit:hover {
+    background: #d62f3d;
+    box-shadow: 0 6px 14px rgba(230,57,70,.55);
+}
+.btn-submit:active {
+    transform: scale(0.96);
+}
