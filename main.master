@@ -275,7 +275,7 @@
             <div id="menu">
                 <ul class="nav navbar-nav" runat="server" id="Menus">
                     <!-- DASHBOARD -->
-                    <li runat="server" id="Dashboard"><a id="lnkDashboard" href="~/Masters/ADD/Dashboard.aspx"
+                    <li runat="server" id="Dashboard"><a id="lnkDashboard" href="~/COSTING/Dashboard.aspx"
                         runat="server"><i class="fa fa-home"></i>Dashboard </a></li>
                     <!-- MASTERS -->
                     <li id="Masters" runat="server"><a href="#" onclick="return toggleMenu(this);"><i
