@@ -57,6 +57,7 @@ public partial class COSTING_ADD_ElementMasterEntry : System.Web.UI.Page
             txtRate.ReadOnly = true;
             ddlPlant.Enabled = false;
             ddlUnit.Enabled = false;
+            ddlType.Enabled = false;
             chkActive.Enabled = false;
         }
     }
@@ -75,7 +76,7 @@ public partial class COSTING_ADD_ElementMasterEntry : System.Web.UI.Page
     void loadplant()
     {
         DataTable dt = new DataTable();
-        dt = CommonClasses.Execute("SELECT     top 4   PLANT_ID, PLANT_NAME FROM            PLANT_MASTER");
+        dt = CommonClasses.Execute("SELECT top 4   PLANT_ID, PLANT_NAME FROM PLANT_MASTER");
         ddlPlant.DataSource = dt;
         ddlPlant.DataTextField = "PLANT_NAME";
         ddlPlant.DataValueField = "PLANT_ID";
@@ -103,7 +104,7 @@ public partial class COSTING_ADD_ElementMasterEntry : System.Web.UI.Page
                 txtName.Text = dr["Name"].ToString();
                 txtRate.Text = dr["rate"].ToString();
                 ddlUnit.SelectedValue = dr["unit"].ToString();
-               
+                ddlType.SelectedValue = dr["type"].ToString();
                 chkActive.Checked = Convert.ToBoolean(dr["Active"]);
             }
             else
@@ -187,15 +188,16 @@ public partial class COSTING_ADD_ElementMasterEntry : System.Web.UI.Page
             try
             {
                 string sql = @"INSERT INTO COSTING_ELEMENT_MASTER
-                       (Name, companyCode,rate,unit, Esdelete, modify, Active, createdby)
+                       (Name, companyCode,rate,unit,type, Esdelete, modify, Active, createdby)
                        VALUES
-                       (@Name, @companyCode,@rate,@unit, 0, 0, @Active, @createdby)";
+                       (@Name, @companyCode,@rate,@unit,@type, 0, 0, @Active, @createdby)";
 
 
                 using (SqlCommand cmd = new SqlCommand(sql, con, trans))
                 {
                     cmd.Parameters.AddWithValue("@Name", txtName.Text.Trim());
                     cmd.Parameters.AddWithValue("@rate", txtRate.Text.Trim());
+                    cmd.Parameters.AddWithValue("@type", ddlType.Text.Trim());
                     cmd.Parameters.AddWithValue("@unit", ddlUnit.Text.Trim()); 
                     cmd.Parameters.AddWithValue("@companyCode", companyCode);
                     cmd.Parameters.AddWithValue("@Active", chkActive.Checked);
@@ -233,13 +235,14 @@ public partial class COSTING_ADD_ElementMasterEntry : System.Web.UI.Page
                 DataTable dtOld = CommonClasses.Execute("select * from  COSTING_ELEMENT_MASTER WHERE elementid='" + ViewState["elementid"].ToString() + "'");
 
                 string sql = @"UPDATE COSTING_ELEMENT_MASTER SET
-                       Name=@Name,  rate=@rate,unit=@unit, Active=@Active
+                       Name=@Name,  rate=@rate,unit=@unit, Active=@Active, type=@type
                        WHERE elementid=@elementid AND Esdelete=0";
                 using (SqlCommand cmd = new SqlCommand(sql, con, trans))
                 {
                     cmd.Parameters.AddWithValue("@Name", txtName.Text.Trim());
                     cmd.Parameters.AddWithValue("@rate", txtRate.Text.Trim());
-                    cmd.Parameters.AddWithValue("@unit", ddlUnit.Text.Trim()); 
+                    cmd.Parameters.AddWithValue("@unit", ddlUnit.Text.Trim());
+                    cmd.Parameters.AddWithValue("@type", ddlType.Text.Trim());
                     cmd.Parameters.AddWithValue("@elementid", ViewState["elementid"]);
                     cmd.Parameters.AddWithValue("@Active", chkActive.Checked);  
                     cmd.ExecuteNonQuery();

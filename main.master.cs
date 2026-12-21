@@ -28,7 +28,43 @@ public partial class main : System.Web.UI.MasterPage
                 {
                     Masters.Visible = false;
                     Masters1MV.Visible = false;
-                } 
+                }
+
+                string ProcessMaster = CommonClasses.GetUserRightsForMenu(Convert.ToInt32(Session["UserCode"]).ToString(), "350");
+                if (ProcessMaster == "0000000" || ProcessMaster == "0111111")
+                {
+                    PM.Visible = false; ;
+                }
+                string ElementMaster = CommonClasses.GetUserRightsForMenu(Convert.ToInt32(Session["UserCode"]).ToString(), "351");
+                if (ElementMaster == "0000000" || ElementMaster == "0111111")
+                {
+                    EM.Visible = false; ;
+                }
+                string StdProdMaster = CommonClasses.GetUserRightsForMenu(Convert.ToInt32(Session["UserCode"]).ToString(), "352");
+                if (StdProdMaster == "0000000" || StdProdMaster == "0111111")
+                {
+                    StdProd.Visible = false; ;
+                }
+                string CustomerMaster = CommonClasses.GetUserRightsForMenu(Convert.ToInt32(Session["UserCode"]).ToString(), "353");
+                if (CustomerMaster == "0000000" || CustomerMaster == "0111111")
+                {
+                    CM.Visible = false; ;
+                }
+                string ItemMaster = CommonClasses.GetUserRightsForMenu(Convert.ToInt32(Session["UserCode"]).ToString(), "354");
+                if (ItemMaster == "0000000" || ItemMaster == "0111111")
+                {
+                    IM.Visible = false; ;
+                }
+                string ROUTEMaster = CommonClasses.GetUserRightsForMenu(Convert.ToInt32(Session["UserCode"]).ToString(), "355");
+                if (ROUTEMaster == "0000000" || ROUTEMaster == "0111111")
+                {
+                    ROUTE.Visible = false; ;
+                }
+                string RMWAPMaster = CommonClasses.GetUserRightsForMenu(Convert.ToInt32(Session["UserCode"]).ToString(), "356");
+                if (RMWAPMaster == "0000000" || RMWAPMaster == "0111111")
+                {
+                    RMWAP.Visible = false; ;
+                }
             }
         }
     }

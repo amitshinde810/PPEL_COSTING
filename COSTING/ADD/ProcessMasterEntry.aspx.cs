@@ -140,6 +140,7 @@ public partial class COSTING_ADD_ProcessMasterEntry : System.Web.UI.Page
             return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
         }
     }
+
     void InsertData(int companyCode)
     {
         using (SqlConnection con = new SqlConnection(conString))

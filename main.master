@@ -288,7 +288,7 @@
                             <li><a id="StdProd" href="~/COSTING/VIEW/StdProdMaster.aspx" runat="server"><i class="fa fa-circle-o">
                             </i>STD PROD Master</a></li>
                             <li><a id="CM" href="~/COSTING/VIEW/CustomerMaster.aspx" runat="server"><i class="fa fa-circle-o">
-                            </i>Cistomer Master </a></li>
+                            </i>Customer Master </a></li>
                             <li><a id="IM" href="~/COSTING/VIEW/ItemMaster.aspx" runat="server"><i class="fa fa-circle-o">
                             </i>Item Master </a></li>
                             <li><a id="ROUTE" href="~/COSTING/VIEW/Routing.aspx" runat="server"><i class="fa fa-circle-o">

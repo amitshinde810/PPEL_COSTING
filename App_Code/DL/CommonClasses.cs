@@ -255,7 +255,7 @@ public class CommonClasses
         }
         catch (Exception ex)
         {
-            throw ex; 
+            throw ex;
         }
         finally
         {
@@ -617,6 +617,32 @@ public class CommonClasses
         {
             throw ex;
             return dt;
+        }
+        finally
+        {
+            dt.Dispose();
+        }
+    }
+    #endregion
+
+    #region GetPlants
+    public static string GetUserRightsForMenu(string usercode, string screencode)
+    {
+        DatabaseAccessLayer DL_DBAccess = new DatabaseAccessLayer();
+        DataTable dt = new DataTable();
+        try
+        {
+            string query = "select UR_RIGHTS from USER_RIGHT where UR_IS_DELETE=0 AND UR_UM_CODE='" +usercode + "' and UR_SM_CODE='" + screencode + "'";
+
+            SqlParameter[] par = new SqlParameter[1];
+            par[0] = new SqlParameter("@Query", query);
+            dt = DL_DBAccess.SelectData("SP_CM_Execute", par);
+            return (dt.Rows.Count == 0 ? "0000000" : dt.Rows[0][0].ToString());
+        }
+        catch (Exception ex)
+        {
+            throw ex;
+        
         }
         finally
         {

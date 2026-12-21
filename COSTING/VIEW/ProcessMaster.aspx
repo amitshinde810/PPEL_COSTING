@@ -181,9 +181,10 @@
                     <ItemTemplate>
                         <asp:LinkButton ID="lnkView" runat="server" Text="View" CommandName="VIEW" CommandArgument='<%# Eval("processid") %>' />
                         &nbsp;|&nbsp;
-                        <asp:LinkButton ID="lnkEdit" runat="server" Text="Edit" CommandName="EDIT" CommandArgument='<%# Eval("processid") %>' />
+                        <asp:LinkButton ID="lnkEdit" runat="server" Text="Edit" CommandName="PROCESS_EDIT"
+                            CommandArgument='<%# Eval("processid") %>' />
                         &nbsp;|&nbsp;
-                        <asp:LinkButton ID="lnkDelete" runat="server" Text="Delete" CommandName="DELETE"
+                        <asp:LinkButton ID="lnkDelete" runat="server" Text="Delete" CommandName="PROCESS_DELETE"
                             CommandArgument='<%# Eval("processid") %>' OnClientClick="return confirm('Are you sure you want to delete this process?');" />
                     </ItemTemplate>
                 </asp:TemplateField>

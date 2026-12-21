@@ -10,26 +10,32 @@ using System.Configuration;
 
 public partial class COSTING_VIEW_ElementMaster : System.Web.UI.Page
 {
-
+    static string right = "";
     string conString = ConfigurationManager.ConnectionStrings["CONNECT_TO_ERP"].ConnectionString;
 
     protected void Page_Load(object sender, EventArgs e)
     {
         if (!IsPostBack)
         {
+            right = CommonClasses.GetUserRightsForMenu(Convert.ToInt32(Session["UserCode"]).ToString(), "351");
+            if (int.Parse(right.Substring(1, 1)) == 0)
+            {
+                lblMsg.Text = "You Have No Rights For View";
+                return;
+            }
             BindGrid();
         }
     }
 
     void BindGrid()
     {
-        string sql = "SELECT elementid, Name, companyCode,type, Esdelete,PLANT_NAME, COSTING_ELEMENT_MASTER.modify, Active, createddate, createdby ,UM_NAME ,I_UOM_NAME  " +
-                     "FROM COSTING_ELEMENT_MASTER INNER JOIN USER_MASTER ON UM_CODE=createdby INNER JOIN PLANT_MASTER ON PLANT_ID=plant INNER JOIN ITEM_UNIT_MASTER ON I_UOM_CODE=unit WHERE COSTING_ELEMENT_MASTER.Esdelete=0 ORDER BY createddate DESC";
+        string sql = "SELECT elementid, Name, companyCode,type, Esdelete , COSTING_ELEMENT_MASTER.modify, Active, createddate, createdby ,UM_NAME ,I_UOM_NAME  " +
+                     "FROM COSTING_ELEMENT_MASTER INNER JOIN USER_MASTER ON UM_CODE=createdby   INNER JOIN ITEM_UNIT_MASTER ON I_UOM_CODE=unit WHERE COSTING_ELEMENT_MASTER.Esdelete=0 ORDER BY createddate DESC";
 
         if (txtSearch.Text.Trim() != "")
         {
-            sql = "SELECT elementid, Name, companyCode, Esdelete,PLANT_NAME, COSTING_ELEMENT_MASTER.modify, Active, createddate, createdby ,UM_NAME ,I_UOM_NAME " +
-                  "FROM COSTING_ELEMENT_MASTER INNER JOIN USER_MASTER ON UM_CODE=createdby INNER JOIN PLANT_MASTER ON PLANT_ID=plant INNER JOIN ITEM_UNIT_MASTER ON I_UOM_CODE=unit  WHERE COSTING_ELEMENT_MASTER.Esdelete=0 AND (Name LIKE @Search OR PLANT_NAME LIKE @Search OR I_UOM_NAME LIKE @Search) ORDER BY createddate DESC";
+            sql = "SELECT elementid, Name, companyCode, Esdelete, COSTING_ELEMENT_MASTER.modify, Active, createddate, createdby ,UM_NAME ,I_UOM_NAME " +
+                  "FROM COSTING_ELEMENT_MASTER INNER JOIN USER_MASTER ON UM_CODE=createdby   INNER JOIN ITEM_UNIT_MASTER ON I_UOM_CODE=unit  WHERE COSTING_ELEMENT_MASTER.Esdelete=0 AND (Name LIKE @Search OR   I_UOM_NAME LIKE @Search) ORDER BY createddate DESC";
         }
 
         using (SqlConnection con = new SqlConnection(conString))
@@ -52,7 +58,15 @@ public partial class COSTING_VIEW_ElementMaster : System.Web.UI.Page
 
     protected void btnAdd_Click(object sender, EventArgs e)
     {
-        Response.Redirect("~/COSTING/ADD/ElementMasterEntry.aspx?mode=ADD");
+        if (int.Parse(right.Substring(3, 1)) == 0)
+        {
+            lblMsg.Text = "You Have No Rights For Add New";
+            return;
+        }
+        else
+        {
+            Response.Redirect("~/COSTING/ADD/ElementMasterEntry.aspx?mode=ADD");
+        }
     }
 
     protected void btnSearch_Click(object sender, EventArgs e)
@@ -68,24 +82,54 @@ public partial class COSTING_VIEW_ElementMaster : System.Web.UI.Page
 
     protected void gvProcess_RowCommand(object sender, System.Web.UI.WebControls.GridViewCommandEventArgs e)
     {
-        int processid;
-
-        if (!int.TryParse(Convert.ToString(e.CommandArgument), out processid))
-            return;
-
-        if (e.CommandName == "VIEW")
+        try
         {
+            int processid;
 
-            Response.Redirect("~/COSTING/ADD/ElementMasterEntry.aspx?mode=VIEW&id=" + processid);
+            if (!int.TryParse(Convert.ToString(e.CommandArgument), out processid))
+                return;
+
+            if (e.CommandName == "VIEW")
+            {
+                if (int.Parse(right.Substring(1, 1)) == 0)
+                {
+                    lblMsg.Text = "You Have No Rights For Add New";
+                    return;
+                }
+                else
+                {
+                    Response.Redirect("~/COSTING/ADD/ElementMasterEntry.aspx?mode=VIEW&id=" + processid, false);
+                }
+            }
+            else if (e.CommandName == "PROCESS_EDIT")
+            {
+                if (int.Parse(right.Substring(2, 1)) == 0)
+                {
+                    lblMsg.Text = "You Have No Rights For Add New";
+                    return;
+                }
+                else
+                {
+                    Response.Redirect("~/COSTING/ADD/ElementMasterEntry.aspx?mode=EDIT&id=" + processid, false);
+                }
+            }
+            else if (e.CommandName == "PROCESS_DELETE")
+            {
+                if (int.Parse(right.Substring(4, 1)) == 0)
+                {
+                    lblMsg.Text = "You Have No Rights For Delete";
+                    return;
+                }
+                else
+                {
+                    DeleteProcess(processid);
+                }
+                BindGrid();
+            }
         }
-        else if (e.CommandName == "EDIT")
+        catch (Exception Ex)
         {
-            Response.Redirect("~/COSTING/ADD/ElementMasterEntry.aspx?mode=EDIT&id=" + processid);
-        }
-        else if (e.CommandName == "DELETE")
-        {
-            DeleteProcess(processid);
-            BindGrid();
+            CommonClasses.SendError("Element Master", "dg_RowCommand", Ex.Message);
         }
     }
 

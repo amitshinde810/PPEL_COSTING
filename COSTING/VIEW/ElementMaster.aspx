@@ -169,7 +169,7 @@
             <Columns>
                 <asp:BoundField DataField="elementid" HeaderText="Process ID" Visible="false" />
                 <asp:BoundField DataField="Name" HeaderText="Element Name" />
-                 <asp:BoundField DataField="I_UOM_NAME" HeaderText="Unit" /> 
+                <asp:BoundField DataField="I_UOM_NAME" HeaderText="Unit" />
                 <asp:BoundField DataField="companyCode" HeaderText="Company Code" Visible="false" />
                 <asp:TemplateField HeaderText="Active">
                     <ItemTemplate>
@@ -182,9 +182,9 @@
                     <ItemTemplate>
                         <asp:LinkButton ID="lnkView" runat="server" Text="View" CommandName="VIEW" CommandArgument='<%# Eval("elementid") %>' />
                         &nbsp;|&nbsp;
-                        <asp:LinkButton ID="lnkEdit" runat="server" Text="Edit" CommandName="EDIT" CommandArgument='<%# Eval("elementid") %>' />
+                        <asp:LinkButton ID="lnkEdit" runat="server" Text="Edit" CommandName="PROCESS_EDIT" CommandArgument='<%# Eval("elementid") %>' />
                         &nbsp;|&nbsp;
-                        <asp:LinkButton ID="lnkDelete" runat="server" Text="Delete" CommandName="DELETE"
+                        <asp:LinkButton ID="lnkDelete" runat="server" Text="Delete" CommandName="PROCESS_DELETE"
                             CommandArgument='<%# Eval("elementid") %>' OnClientClick="return confirm('Are you sure you want to delete this process?');" />
                     </ItemTemplate>
                 </asp:TemplateField>
