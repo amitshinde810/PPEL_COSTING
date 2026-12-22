@@ -29,8 +29,9 @@ public partial class COSTING_VIEW_ItemMaster : System.Web.UI.Page
 
     void BindGrid()
     {
-        string sql = @" select I_CODE,I_CODENO, I_NAME,I_UOM_CODE,I_INV_RATE,I_UWEIGHT,I_TARGET_WEIGHT ,I_STANDARD_PRODUCTION,	I_AS_CAST_WEIGHT ,I_ACTIVE_IND ,'' AS createddate, ''  AS createdby
-    from ITEM_MASTER where ES_DELETE=0  AND I_CAT_CODE=-2147483648  ";
+        string sql = @"select I_CODE,I_CODENO, I_NAME,I_UOM_CODE,I_INV_RATE, I_AS_CAST_WEIGHT AS   AsCastWeight , I_UWEIGHT AS CastWeight,I_TARGET_WEIGHT AS FinishWeight   ,ISNULL(I_CORE_WT,0) AS CoreWeight,
+ISNULL(I_broughtoutCost,0) AS broughtoutCost,ISNULL(I_OffloadingCost,0) AS OffloadingCost, ISNULL(I_SpecialProcessCost,0) AS SpecialProcessCost,ISNULL(I_InhouseMCCost,0) AS inhouseMCCost,
+I_STANDARD_PRODUCTION,	I_ACTIVE_IND ,'' AS createddate, ''  AS createdby  from ITEM_MASTER where ES_DELETE=0  AND I_CAT_CODE=-2147483648  ";
 
         if (txtSearch.Text.Trim() != "")
         {
@@ -66,6 +67,100 @@ public partial class COSTING_VIEW_ItemMaster : System.Web.UI.Page
         {
             Response.Redirect("~/COSTING/ADD/ElementMasterEntry.aspx?mode=ADD");
         }
+    }
+
+    protected void gvProcess_RowEditing(object sender, GridViewEditEventArgs e)
+    {
+        gvProcess.EditIndex = e.NewEditIndex;
+        BindGrid();
+    }
+
+    protected void gvProcess_RowCancelingEdit(object sender, GridViewCancelEditEventArgs e)
+    {
+        gvProcess.EditIndex = -1;
+        BindGrid();
+    }
+
+    private decimal GetDecimalValue(GridViewRow row, string controlName)
+    {
+        TextBox txt = (TextBox)row.FindControl(controlName);
+
+        decimal value = 0;
+
+        if (txt != null && !string.IsNullOrEmpty(txt.Text.Trim()))
+        {
+            decimal.TryParse(txt.Text.Trim(), out value);
+        }
+
+        return value;
+    }
+
+
+    protected void gvProcess_RowUpdating(object sender, GridViewUpdateEventArgs e)
+    {
+        int itemCode = Convert.ToInt32(gvProcess.DataKeys[e.RowIndex].Value);
+
+        GridViewRow row = gvProcess.Rows[e.RowIndex];
+
+        decimal asCastWeight = GetDecimalValue(row, "txtAsCastWeight");
+        decimal castWeight = GetDecimalValue(row, "txtCastWeight");
+        decimal finishWeight = GetDecimalValue(row, "txtFinishWeight");
+        decimal coreWeight = GetDecimalValue(row, "txtCoreWeight");
+
+        decimal BroughtOutCost = GetDecimalValue(row, "txtBroughtOutCost");
+        decimal OffloadingCost = GetDecimalValue(row, "txtOffloadingCost");
+        decimal SpecialProcessCost = GetDecimalValue(row, "txtSpecialProcessCost");
+        decimal InhouseMCCost = GetDecimalValue(row, "txtInhouseMCCost");
+
+
+        using (SqlConnection con = new SqlConnection(conString))
+        {
+            string sql = @"UPDATE ITEM_MASTER
+                       SET I_AS_CAST_WEIGHT = @AsCastWeight,
+                           I_UWEIGHT = @CastWeight,
+                           I_TARGET_WEIGHT = @FinishWeight,
+                           I_CORE_WT = @coreWeight,
+                           I_broughtoutCost = @BroughtOutCost,
+                           I_OffloadingCost = @OffloadingCost,
+                           I_SpecialProcessCost = @SpecialProcessCost,
+                           I_InhouseMCCost = @InhouseMCCost
+                       WHERE I_CODE = @I_CODE";
+            con.Open();
+            using (SqlCommand cmd = new SqlCommand(sql, con))
+            {
+                cmd.Parameters.AddWithValue("@AsCastWeight", asCastWeight);
+                cmd.Parameters.AddWithValue("@CastWeight", castWeight);
+                cmd.Parameters.AddWithValue("@FinishWeight", finishWeight);
+                cmd.Parameters.AddWithValue("@coreWeight", coreWeight);
+                cmd.Parameters.AddWithValue("@BroughtOutCost", BroughtOutCost);
+                cmd.Parameters.AddWithValue("@OffloadingCost", OffloadingCost);
+                cmd.Parameters.AddWithValue("@SpecialProcessCost", SpecialProcessCost);
+                cmd.Parameters.AddWithValue("@InhouseMCCost", InhouseMCCost);
+                cmd.Parameters.AddWithValue("@I_CODE", itemCode);
+                cmd.ExecuteNonQuery();
+            }
+
+            string sqlUpdate = @"UPDATE PRODUCT_MASTER
+                       SET  
+                           PROD_CAST_WT = @CastWeight,
+                           PROD_FINISH_WT = @FinishWeight,
+                           PROD_CORE_WT = @coreWeight 
+                       WHERE ES_DELETE=0 AND  PROD_I_CODE= @I_CODE";
+
+            using (SqlCommand cmdd = new SqlCommand(sqlUpdate, con))
+            {
+                cmdd.Parameters.AddWithValue("@CastWeight", castWeight);
+                cmdd.Parameters.AddWithValue("@FinishWeight", finishWeight);
+                cmdd.Parameters.AddWithValue("@coreWeight", coreWeight);
+                cmdd.Parameters.AddWithValue("@I_CODE", itemCode);
+                cmdd.ExecuteNonQuery();
+            }
+
+        }
+        CommonClasses.WriteLog("Item Master", "Costing Update", "Item Master", itemCode.ToString(), Convert.ToInt32(itemCode), Convert.ToInt32(Session["CompanyId"]), Convert.ToInt32(Session["CompanyCode"]), (Session["Username"].ToString()), Convert.ToInt32(Session["UserCode"]));
+
+        gvProcess.EditIndex = -1;
+        BindGrid();
     }
 
     protected void btnSearch_Click(object sender, EventArgs e)

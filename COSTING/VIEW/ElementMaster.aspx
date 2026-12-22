@@ -6,7 +6,7 @@
         /* ===== PROCESS MASTER MODERN UI ===== */.master-box
         {
             width: 90%;
-            max-width: 1100px;
+            max-width: 100%;
             margin: 35px auto !important;
             padding: 22px 25px;
             background: #ffffff;
@@ -182,7 +182,8 @@
                     <ItemTemplate>
                         <asp:LinkButton ID="lnkView" runat="server" Text="View" CommandName="VIEW" CommandArgument='<%# Eval("elementid") %>' />
                         &nbsp;|&nbsp;
-                        <asp:LinkButton ID="lnkEdit" runat="server" Text="Edit" CommandName="PROCESS_EDIT" CommandArgument='<%# Eval("elementid") %>' />
+                        <asp:LinkButton ID="lnkEdit" runat="server" Text="Edit" CommandName="PROCESS_EDIT"
+                            CommandArgument='<%# Eval("elementid") %>' />
                         &nbsp;|&nbsp;
                         <asp:LinkButton ID="lnkDelete" runat="server" Text="Delete" CommandName="PROCESS_DELETE"
                             CommandArgument='<%# Eval("elementid") %>' OnClientClick="return confirm('Are you sure you want to delete this process?');" />

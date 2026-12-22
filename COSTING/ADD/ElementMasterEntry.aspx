@@ -156,8 +156,8 @@
                     </td>
                     <td>
                         <asp:DropDownList ID="ddlType" runat="server" Width="100%">
-                        <asp:ListItem Value="Direct" >Direct</asp:ListItem>
-                        <asp:ListItem Value="InDirect" >InDirect</asp:ListItem>
+                            <asp:ListItem Value="Direct">Direct</asp:ListItem>
+                            <asp:ListItem Value="InDirect">InDirect</asp:ListItem>
                         </asp:DropDownList>
                     </td>
                 </tr>
@@ -172,7 +172,7 @@
                 </tr>
                 <tr>
                     <td>
-                       <%-- Plant <span style="color: red">*</span>--%>
+                        <%-- Plant <span style="color: red">*</span>--%>
                     </td>
                     <td>
                         <asp:DropDownList ID="ddlPlant" Visible="false" runat="server" Width="100%">

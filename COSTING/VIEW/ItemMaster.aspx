@@ -6,7 +6,7 @@
         /* ===== Item MASTER MODERN UI ===== */.master-box
         {
             width: 90%;
-            max-width: 1600px;
+            max-width: 100%;
             margin: 35px auto !important;
             padding: 22px 25px;
             background: #ffffff;
@@ -153,42 +153,131 @@
         <div class="master-title">
             Item Master</div>
         <div class="master-toolbar">
-            <asp:Button ID="btnAdd" runat="server" Text="Add New Element" CssClass="btn btn-primary"
+            <asp:Button ID="btnAdd" runat="server" Text="Add New Element" Visible="false" CssClass="btn btn-primary"
                 OnClick="btnAdd_Click" />
             &nbsp;&nbsp;
-            <asp:TextBox ID="txtSearch" runat="server" Width="250px" placeholder="Search Element Name" />
+            <asp:TextBox ID="txtSearch" runat="server" Width="250px" placeholder="Search Item Name" />
             <asp:Button ID="btnSearch" runat="server" Text="Search" CssClass="btn btn-secondary"
                 OnClick="btnSearch_Click" />
             <asp:Button ID="btnClear" runat="server" Text="Clear" CssClass="btn btn-default"
                 OnClick="btnClear_Click" />
         </div>
         <asp:Label ID="lblMsg" runat="server" ForeColor="Red"></asp:Label>
-        <asp:GridView ID="gvProcess" runat="server" AutoGenerateColumns="False" CssClass="master-grid"
-            DataKeyNames="I_CODE" OnRowCommand="gvProcess_RowCommand" EmptyDataText="No records found"
-            Width="100%">
-            <Columns>
-                <asp:BoundField DataField="I_CODE" HeaderText="Process ID" Visible="false" />
-                <asp:BoundField DataField="I_CODENO" HeaderText="Item Code" />
-                <asp:BoundField DataField="I_NAME" HeaderText="Item Name" />
-                <asp:BoundField DataField="I_CM_COMP_ID" HeaderText="Company Code" Visible="false" />
-                <asp:TemplateField HeaderText="Active">
-                    <ItemTemplate>
-                        <%# Convert.ToBoolean(Eval("I_ACTIVE_IND")) ? "Yes" : "No"%>
-                    </ItemTemplate>
-                </asp:TemplateField>
-                <asp:BoundField DataField="createddate" HeaderText="Created Date" DataFormatString="{0:dd-MM-yyyy HH:mm}" />
-                <asp:BoundField DataField="createdby" HeaderText="Created By" Visible="false" />
-                <asp:TemplateField HeaderText="Action">
-                    <ItemTemplate>
-                        <asp:LinkButton ID="lnkView" runat="server" Text="View" CommandName="VIEW" CommandArgument='<%# Eval("I_CODE") %>' />
-                        &nbsp;|&nbsp;
-                        <asp:LinkButton ID="lnkEdit" runat="server" Text="Edit" CommandName="EDIT" CommandArgument='<%# Eval("I_CODE") %>' />
-                        &nbsp;|&nbsp;
-                        <asp:LinkButton ID="lnkDelete" runat="server" Text="Delete" CommandName="DELETE"
-                            CommandArgument='<%# Eval("I_CODE") %>' OnClientClick="return confirm('Are you sure you want to delete this process?');" />
-                    </ItemTemplate>
-                </asp:TemplateField>
-            </Columns>
-        </asp:GridView>
+       
+<asp:GridView ID="gvProcess" runat="server"
+    AutoGenerateColumns="False"
+    CssClass="master-grid"
+    DataKeyNames="I_CODE"
+    OnRowCommand="gvProcess_RowCommand"
+    OnRowEditing="gvProcess_RowEditing"
+    OnRowCancelingEdit="gvProcess_RowCancelingEdit"
+    OnRowUpdating="gvProcess_RowUpdating"
+    EmptyDataText="No records found"
+    Width="100%">
+
+    <Columns>
+
+        <asp:BoundField DataField="I_CODE" HeaderText="ID" Visible="false" />
+
+        <asp:BoundField DataField="I_CODENO" HeaderText="Item Code" />
+        <asp:BoundField DataField="I_NAME" HeaderText="Item Name" />
+        <asp:BoundField DataField="I_UOM_CODE" HeaderText="UOM" Visible="false" />
+
+        <asp:BoundField DataField="I_INV_RATE" HeaderText="Rate" Visible="false" />
+
+        <asp:TemplateField HeaderText="As Cast Weight">
+            <ItemTemplate>
+                <%# Eval("AsCastWeight") %>
+            </ItemTemplate>
+            <EditItemTemplate>
+                <asp:TextBox ID="txtAsCastWeight" runat="server"
+                    Text='<%# Bind("AsCastWeight") %>' Width="75px" />
+            </EditItemTemplate>
+        </asp:TemplateField>
+
+        <asp:TemplateField HeaderText="Cast Weight">
+            <ItemTemplate>
+                <%# Eval("CastWeight") %>
+            </ItemTemplate>
+            <EditItemTemplate>
+                <asp:TextBox ID="txtCastWeight" runat="server"
+                    Text='<%# Bind("CastWeight") %>' Width="75px" />
+            </EditItemTemplate>
+        </asp:TemplateField>
+
+        <asp:TemplateField HeaderText="Finish Weight">
+            <ItemTemplate>
+                <%# Eval("FinishWeight") %>
+            </ItemTemplate>
+            <EditItemTemplate>
+                <asp:TextBox ID="txtFinishWeight" runat="server"
+                    Text='<%# Bind("FinishWeight") %>' Width="75px" />
+            </EditItemTemplate>
+        </asp:TemplateField>
+
+        <asp:TemplateField HeaderText="Core Weight">
+            <ItemTemplate>
+                <%# Eval("CoreWeight") %>
+            </ItemTemplate>
+            <EditItemTemplate>
+                <asp:TextBox ID="txtCoreWeight" runat="server"
+                    Text='<%# Bind("CoreWeight") %>' Width="75px" />
+            </EditItemTemplate>
+        </asp:TemplateField>
+
+        <asp:TemplateField HeaderText="Brought Out Cost">
+            <ItemTemplate>
+                <%# Eval("broughtoutCost") %>
+            </ItemTemplate>
+            <EditItemTemplate>
+                <asp:TextBox ID="txtBroughtOutCost" runat="server"
+                    Text='<%# Bind("broughtoutCost") %>' Width="75px" />
+            </EditItemTemplate>
+        </asp:TemplateField>
+
+        <asp:TemplateField HeaderText="Offloading Cost">
+            <ItemTemplate>
+                <%# Eval("OffloadingCost") %>
+            </ItemTemplate>
+            <EditItemTemplate>
+                <asp:TextBox ID="txtOffloadingCost" runat="server"
+                    Text='<%# Bind("OffloadingCost") %>' Width="75px" />
+            </EditItemTemplate>
+        </asp:TemplateField>
+
+        <asp:TemplateField HeaderText="Special Process Cost">
+            <ItemTemplate>
+                <%# Eval("SpecialProcessCost") %>
+            </ItemTemplate>
+            <EditItemTemplate>
+                <asp:TextBox ID="txtSpecialProcessCost" runat="server"
+                    Text='<%# Bind("SpecialProcessCost") %>' Width="75px" />
+            </EditItemTemplate>
+        </asp:TemplateField>
+
+        <asp:TemplateField HeaderText="Inhouse MC Cost">
+            <ItemTemplate>
+                <%# Eval("inhouseMCCost") %>
+            </ItemTemplate>
+            <EditItemTemplate>
+                <asp:TextBox ID="txtInhouseMCCost" runat="server"
+                    Text='<%# Bind("inhouseMCCost") %>' Width="75px" />
+            </EditItemTemplate>
+        </asp:TemplateField>
+
+        <asp:TemplateField HeaderText="Active" Visible="false">
+            <ItemTemplate>
+                <%# Convert.ToBoolean(Eval("I_ACTIVE_IND")) ? "Yes" : "No" %>
+            </ItemTemplate>
+        </asp:TemplateField>
+
+        <asp:CommandField ShowEditButton="True"
+            EditText="Edit"
+            UpdateText="Save"
+            CancelText="Cancel" />
+
+    </Columns>
+</asp:GridView>
+
     </div>
 </asp:Content>
