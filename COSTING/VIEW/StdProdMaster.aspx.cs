@@ -29,15 +29,15 @@ public partial class COSTING_VIEW_StdProdMaster : System.Web.UI.Page
 
     void BindGrid()
     {
-        string sql = "SELECT elementid, Name, companyCode,type, Esdelete , COSTING_ELEMENT_MASTER.modify, Active, createddate, createdby ,UM_NAME ,I_UOM_NAME  " +
-                     "FROM COSTING_ELEMENT_MASTER INNER JOIN USER_MASTER ON UM_CODE=createdby   INNER JOIN ITEM_UNIT_MASTER ON I_UOM_CODE=unit WHERE COSTING_ELEMENT_MASTER.Esdelete=0 ORDER BY createddate DESC";
+        string sql = "SELECT  ROW_NUMBER() OVER (ORDER BY stdProdid DESC) AS SrNo, stdProdid, COSTING_PROCESS_MASTER.Name AS ProcessName,COSTING_STD_PROD_MASTER.createddate,COSTING_STD_PROD_MASTER.stdprod ,COSTING_STD_PROD_MASTER.processid, I_CODENO +' '+I_NAME AS I_CODENO, item,COSTING_STD_PROD_MASTER.companyCode,  COSTING_STD_PROD_MASTER.modify,   COSTING_STD_PROD_MASTER.createdby ,UM_NAME ,I_NAME  " +
+                     "FROM COSTING_STD_PROD_MASTER INNER JOIN USER_MASTER ON UM_CODE=COSTING_STD_PROD_MASTER.createdby   INNER JOIN ITEM_MASTER ON I_CODE=item  INNER JOIN COSTING_PROCESS_MASTER ON COSTING_PROCESS_MASTER.processid=COSTING_STD_PROD_MASTER.processid   WHERE COSTING_STD_PROD_MASTER.Esdelete=0  ";
 
         if (txtSearch.Text.Trim() != "")
         {
-            sql = "SELECT elementid, Name, companyCode, Esdelete, COSTING_ELEMENT_MASTER.modify, Active, createddate, createdby ,UM_NAME ,I_UOM_NAME " +
-                  "FROM COSTING_ELEMENT_MASTER INNER JOIN USER_MASTER ON UM_CODE=createdby   INNER JOIN ITEM_UNIT_MASTER ON I_UOM_CODE=unit  WHERE COSTING_ELEMENT_MASTER.Esdelete=0 AND (Name LIKE @Search OR   I_UOM_NAME LIKE @Search) ORDER BY createddate DESC";
+            sql = "  AND (Name LIKE @Search OR   I_NAME LIKE @Search) ";
         }
 
+        sql = sql + " ORDER BY COSTING_STD_PROD_MASTER.stdProdid DESC ";
         using (SqlConnection con = new SqlConnection(conString))
         using (SqlCommand cmd = new SqlCommand(sql, con))
         {

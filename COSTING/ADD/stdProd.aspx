@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/main.master" AutoEventWireup="true"
+﻿<%@ Page Title="Std Production Entry" Language="C#" MasterPageFile="~/main.master" AutoEventWireup="true"
     CodeFile="stdProd.aspx.cs" Inherits="COSTING_ADD_stdProd" %>
 
 <%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="cc1" %>

@@ -168,6 +168,7 @@
             Width="100%">
             <Columns>
                 <asp:BoundField DataField="elementid" HeaderText="Process ID" Visible="false" />
+                <asp:BoundField DataField="SrNo" HeaderText="SrNo" />
                 <asp:BoundField DataField="Name" HeaderText="Element Name" />
                 <asp:BoundField DataField="I_UOM_NAME" HeaderText="Unit" />
                 <asp:BoundField DataField="companyCode" HeaderText="Company Code" Visible="false" />

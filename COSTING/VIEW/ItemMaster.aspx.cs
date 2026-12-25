@@ -7,6 +7,7 @@ using System.Web.UI.WebControls;
 using System.Data;
 using System.Data.SqlClient;
 using System.Configuration;
+using System.IO;
 
 public partial class COSTING_VIEW_ItemMaster : System.Web.UI.Page
 {
@@ -29,7 +30,7 @@ public partial class COSTING_VIEW_ItemMaster : System.Web.UI.Page
 
     void BindGrid()
     {
-        string sql = @"select I_CODE,I_CODENO, I_NAME,I_UOM_CODE,I_INV_RATE, I_AS_CAST_WEIGHT AS   AsCastWeight , I_UWEIGHT AS CastWeight,I_TARGET_WEIGHT AS FinishWeight   ,ISNULL(I_CORE_WT,0) AS CoreWeight,
+        string sql = @"select   ROW_NUMBER() OVER (ORDER BY I_CODE DESC) AS SrNo, I_FILE, I_CODE,I_CODENO, I_NAME,I_UOM_CODE,I_INV_RATE, I_AS_CAST_WEIGHT AS   AsCastWeight , I_UWEIGHT AS CastWeight,I_TARGET_WEIGHT AS FinishWeight   ,ISNULL(I_CORE_WT,0) AS CoreWeight,
 ISNULL(I_broughtoutCost,0) AS broughtoutCost,ISNULL(I_OffloadingCost,0) AS OffloadingCost, ISNULL(I_SpecialProcessCost,0) AS SpecialProcessCost,ISNULL(I_InhouseMCCost,0) AS inhouseMCCost,
 I_STANDARD_PRODUCTION,	I_ACTIVE_IND ,'' AS createddate, ''  AS createdby  from ITEM_MASTER where ES_DELETE=0  AND I_CAT_CODE=-2147483648  ";
 
@@ -37,7 +38,7 @@ I_STANDARD_PRODUCTION,	I_ACTIVE_IND ,'' AS createddate, ''  AS createdby  from I
         {
             sql = sql + " AND I_CODENO LIKE '%" + txtSearch.Text.Trim() + "%' OR I_NAME LIKE '%" + txtSearch.Text.Trim() + "%' ";
         }
-
+        sql = sql + "   ORDER BY I_CODE DESC";
         using (SqlConnection con = new SqlConnection(conString))
         using (SqlCommand cmd = new SqlCommand(sql, con))
         {
@@ -111,8 +112,28 @@ I_STANDARD_PRODUCTION,	I_ACTIVE_IND ,'' AS createddate, ''  AS createdby  from I
         decimal OffloadingCost = GetDecimalValue(row, "txtOffloadingCost");
         decimal SpecialProcessCost = GetDecimalValue(row, "txtSpecialProcessCost");
         decimal InhouseMCCost = GetDecimalValue(row, "txtInhouseMCCost");
+        string filePath = "";
+        FileUpload fuPOAttachment = (FileUpload)row.FindControl("fuPOAttachment");
+        if (fuPOAttachment.HasFile)
+        {
 
+            string folderPath = Server.MapPath(@"~/UpLoadPath/ItemMaster/" + itemCode + "/");
 
+            if (!Directory.Exists(folderPath))
+            {
+                Directory.CreateDirectory(folderPath);
+            }
+
+            string extension = Path.GetExtension(fuPOAttachment.FileName);
+
+            //string fileName = poCode.ToString() + "_" +
+            //                  DateTime.Now.ToString("yyyyMMddHHmmss") + extension;
+            string fileName = fuPOAttachment.PostedFile.FileName;
+            fuPOAttachment.SaveAs(folderPath + fileName);
+
+            //filePath = folderPath + fileName;
+            filePath = fileName;
+        }
         using (SqlConnection con = new SqlConnection(conString))
         {
             string sql = @"UPDATE ITEM_MASTER
@@ -123,7 +144,8 @@ I_STANDARD_PRODUCTION,	I_ACTIVE_IND ,'' AS createddate, ''  AS createdby  from I
                            I_broughtoutCost = @BroughtOutCost,
                            I_OffloadingCost = @OffloadingCost,
                            I_SpecialProcessCost = @SpecialProcessCost,
-                           I_InhouseMCCost = @InhouseMCCost
+                           I_InhouseMCCost = @InhouseMCCost,
+                           I_FILE=@I_FILE
                        WHERE I_CODE = @I_CODE";
             con.Open();
             using (SqlCommand cmd = new SqlCommand(sql, con))
@@ -136,6 +158,7 @@ I_STANDARD_PRODUCTION,	I_ACTIVE_IND ,'' AS createddate, ''  AS createdby  from I
                 cmd.Parameters.AddWithValue("@OffloadingCost", OffloadingCost);
                 cmd.Parameters.AddWithValue("@SpecialProcessCost", SpecialProcessCost);
                 cmd.Parameters.AddWithValue("@InhouseMCCost", InhouseMCCost);
+                cmd.Parameters.AddWithValue("@I_FILE", filePath);
                 cmd.Parameters.AddWithValue("@I_CODE", itemCode);
                 cmd.ExecuteNonQuery();
             }

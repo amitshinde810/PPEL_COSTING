@@ -151,12 +151,12 @@
 <asp:Content ID="Content2" ContentPlaceHolderID="body" runat="Server">
     <div class="master-box">
         <div class="master-title">
-            Element Master</div>
+            Std Prod Master</div>
         <div class="master-toolbar">
-            <asp:Button ID="btnAdd" runat="server" Text="Add New Element" CssClass="btn btn-primary"
+            <asp:Button ID="btnAdd" runat="server" Text="Add Std Prod" CssClass="btn btn-primary"
                 OnClick="btnAdd_Click" />
             &nbsp;&nbsp;
-            <asp:TextBox ID="txtSearch" runat="server" Width="250px" placeholder="Search Element Name" />
+            <asp:TextBox ID="txtSearch" runat="server" Width="250px" placeholder="Search Std Prod" />
             <asp:Button ID="btnSearch" runat="server" Text="Search" CssClass="btn btn-secondary"
                 OnClick="btnSearch_Click" />
             <asp:Button ID="btnClear" runat="server" Text="Clear" CssClass="btn btn-default"
@@ -164,29 +164,26 @@
         </div>
         <asp:Label ID="lblMsg" runat="server" ForeColor="Red"></asp:Label>
         <asp:GridView ID="gvProcess" runat="server" AutoGenerateColumns="False" CssClass="master-grid"
-            DataKeyNames="elementid" OnRowCommand="gvProcess_RowCommand" EmptyDataText="No records found"
+            DataKeyNames="stdProdid" OnRowCommand="gvProcess_RowCommand" EmptyDataText="No records found"
             Width="100%">
             <Columns>
-                <asp:BoundField DataField="elementid" HeaderText="Process ID" Visible="false" />
-                <asp:BoundField DataField="Name" HeaderText="Element Name" />
-                <asp:BoundField DataField="I_UOM_NAME" HeaderText="Unit" />
+                <asp:BoundField DataField="stdProdid" HeaderText="Process ID" Visible="false" />
+                <asp:BoundField DataField="SrNo" HeaderText="SrNo" />
+                <asp:BoundField DataField="ProcessName" HeaderText="Process Name" />
+                <asp:BoundField DataField="I_CODENO" HeaderText="Item" />
+                <asp:BoundField DataField="stdprod" HeaderText="Std Prod" />
                 <asp:BoundField DataField="companyCode" HeaderText="Company Code" Visible="false" />
-                <asp:TemplateField HeaderText="Active">
-                    <ItemTemplate>
-                        <%# Convert.ToBoolean(Eval("Active")) ? "Yes" : "No" %>
-                    </ItemTemplate>
-                </asp:TemplateField>
                 <asp:BoundField DataField="createddate" HeaderText="Created Date" DataFormatString="{0:dd-MM-yyyy HH:mm}" />
                 <asp:BoundField DataField="createdby" HeaderText="Created By" Visible="false" />
                 <asp:TemplateField HeaderText="Action">
                     <ItemTemplate>
-                        <asp:LinkButton ID="lnkView" runat="server" Text="View" CommandName="VIEW" CommandArgument='<%# Eval("elementid") %>' />
+                        <asp:LinkButton ID="lnkView" runat="server" Text="View" CommandName="VIEW" CommandArgument='<%# Eval("stdProdid") %>' />
                         &nbsp;|&nbsp;
                         <asp:LinkButton ID="lnkEdit" runat="server" Text="Edit" CommandName="PROCESS_EDIT"
-                            CommandArgument='<%# Eval("elementid") %>' />
+                            CommandArgument='<%# Eval("stdProdid") %>' />
                         &nbsp;|&nbsp;
                         <asp:LinkButton ID="lnkDelete" runat="server" Text="Delete" CommandName="PROCESS_DELETE"
-                            CommandArgument='<%# Eval("elementid") %>' OnClientClick="return confirm('Are you sure you want to delete this process?');" />
+                            CommandArgument='<%# Eval("stdProdid") %>' OnClientClick="return confirm('Are you sure you want to delete this process?');" />
                     </ItemTemplate>
                 </asp:TemplateField>
             </Columns>

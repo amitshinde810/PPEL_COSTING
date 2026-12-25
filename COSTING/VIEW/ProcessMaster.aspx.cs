@@ -30,15 +30,14 @@ public partial class COSTING_VIEW_ProcessMaster : System.Web.UI.Page
 
     void BindGrid()
     {
-        string sql = "SELECT processid, Name, companyCode, Esdelete, COSTING_PROCESS_MASTER.modify, Active, createddate, createdby ,UM_NAME " +
-                     "FROM COSTING_PROCESS_MASTER INNER JOIN USER_MASTER ON UM_CODE=createdby WHERE COSTING_PROCESS_MASTER.Esdelete=0 ORDER BY createddate DESC";
+        string sql = "SELECT   ROW_NUMBER() OVER (ORDER BY processid DESC) AS SrNo, processid, Name, companyCode, Esdelete, COSTING_PROCESS_MASTER.modify, Active, createddate, createdby ,UM_NAME " +
+                     "FROM COSTING_PROCESS_MASTER INNER JOIN USER_MASTER ON UM_CODE=createdby WHERE COSTING_PROCESS_MASTER.Esdelete=0  ";
 
         if (txtSearch.Text.Trim() != "")
         {
-            sql = "SELECT processid, Name, companyCode, Esdelete, COSTING_PROCESS_MASTER.modify, Active, createddate, createdby ,UM_NAME " +
-                  "FROM COSTING_PROCESS_MASTER INNER JOIN USER_MASTER ON UM_CODE=createdby WHERE COSTING_PROCESS_MASTER.Esdelete=0 AND Name LIKE @Search ORDER BY createddate DESC";
+            sql = sql + " AND Name LIKE @Search  ";
         }
-
+        sql = sql + "   ORDER BY processid DESC";
         using (SqlConnection con = new SqlConnection(conString))
         using (SqlCommand cmd = new SqlCommand(sql, con))
         {
@@ -99,8 +98,8 @@ public partial class COSTING_VIEW_ProcessMaster : System.Web.UI.Page
                     return;
                 }
                 else
-                {                     
-                    Response.Redirect("~/COSTING/ADD/ProcessMasterEntry.aspx?mode=VIEW&id=" + processid  , false);
+                {
+                    Response.Redirect("~/COSTING/ADD/ProcessMasterEntry.aspx?mode=VIEW&id=" + processid, false);
                 }
 
             }
@@ -113,7 +112,7 @@ public partial class COSTING_VIEW_ProcessMaster : System.Web.UI.Page
                 }
                 else
                 {
-                    Response.Redirect("~/COSTING/ADD/ProcessMasterEntry.aspx?mode=EDIT&id=" + processid, false);                 
+                    Response.Redirect("~/COSTING/ADD/ProcessMasterEntry.aspx?mode=EDIT&id=" + processid, false);
                 }
 
             }
@@ -143,11 +142,11 @@ public partial class COSTING_VIEW_ProcessMaster : System.Web.UI.Page
 
         BindGrid();
     }
-    
+
     void DeleteProcess(int processid)
     {
         using (SqlConnection con = new SqlConnection(conString))
-        using (SqlCommand cmd = new SqlCommand(  "UPDATE COSTING_PROCESS_MASTER SET Esdelete=1 WHERE processid=@id", con))
+        using (SqlCommand cmd = new SqlCommand("UPDATE COSTING_PROCESS_MASTER SET Esdelete=1 WHERE processid=@id", con))
         {
             cmd.Parameters.AddWithValue("@id", processid);
             con.Open();

@@ -19,6 +19,7 @@ public partial class COSTING_ADD_StdProdMasterEntry : System.Web.UI.Page
 
         if (!IsPostBack)
         {
+            lblmsg.Text = ""; PanelMsg.Visible = false;
             loadunit();
             loadplant();
             if (mode == "ADD")
@@ -81,6 +82,7 @@ public partial class COSTING_ADD_StdProdMasterEntry : System.Web.UI.Page
 
 
     }
+
     void LoadData(string id)
     {
         string sql = "SELECT * FROM COSTING_STD_PROD_MASTER WHERE stdProdid=@id AND Esdelete=0";
@@ -96,10 +98,10 @@ public partial class COSTING_ADD_StdProdMasterEntry : System.Web.UI.Page
 
             if (dr.Read())
             {
-                ViewState["stdProdid"] = dr["stdProdid"].ToString(); 
-                txtstdProd.Text = dr["rate"].ToString();
-                ddlProcess.SelectedValue = dr["unit"].ToString();
-                ddlItem.SelectedValue = dr["type"].ToString();
+                ViewState["stdProdid"] = dr["stdProdid"].ToString();
+                txtstdProd.Text = dr["stdprod"].ToString();
+                ddlProcess.SelectedValue = dr["processid"].ToString();
+                ddlItem.SelectedValue = dr["item"].ToString();
                 //chkActive.Checked = Convert.ToBoolean(dr["Active"]);
             }
             else
@@ -117,23 +119,27 @@ public partial class COSTING_ADD_StdProdMasterEntry : System.Web.UI.Page
         if (txtstdProd.Text.Trim() == "")
         {
             lblmsg.Text = "Please enter Rate";
+            PanelMsg.Visible = true;
             return;
         }
 
         if (ddlProcess.SelectedValue == "0")
         {
             lblmsg.Text = "Please select process";
+            PanelMsg.Visible = true;
             return;
         }
         if (ddlItem.SelectedValue == "0")
         {
             lblmsg.Text = "Please select Item";
+            PanelMsg.Visible = true;
             return;
         }
         int companyCode = Convert.ToInt32(Session["CompanyCode"]);
         if (IsExists(companyCode))
         {
-            lblmsg.Text = "Process Name already exists.";
+            lblmsg.Text = "Process Name for Same Item is already exists.";
+            PanelMsg.Visible = true;
             return;
         }
 
@@ -162,7 +168,7 @@ public partial class COSTING_ADD_StdProdMasterEntry : System.Web.UI.Page
         using (SqlConnection con = new SqlConnection(conString))
         using (SqlCommand cmd = new SqlCommand(sql, con))
         {
-            
+
             cmd.Parameters.AddWithValue("@companyCode", companyCode);
             cmd.Parameters.AddWithValue("@processid", ddlProcess.SelectedValue);
             cmd.Parameters.AddWithValue("@item", ddlItem.SelectedValue);
@@ -186,18 +192,17 @@ public partial class COSTING_ADD_StdProdMasterEntry : System.Web.UI.Page
             try
             {
                 string sql = @"INSERT INTO COSTING_STD_PROD_MASTER
-                       (Name, companyCode,rate,unit,type, Esdelete, modify, Active, createdby)
+                       (processid, item,stdprod,companyCode,  Esdelete, modify, Active, createdby)
                        VALUES
-                       (@Name, @companyCode,@rate,@unit,@type, 0, 0, @Active, @createdby)";
+                       (@processid, @item,@stdprod,@companyCode , 0, 0, 1, @createdby)";
 
 
                 using (SqlCommand cmd = new SqlCommand(sql, con, trans))
                 {
-                     
-                    cmd.Parameters.AddWithValue("@rate", txtstdProd.Text.Trim()); 
-                    cmd.Parameters.AddWithValue("@unit", ddlProcess.Text.Trim());
                     cmd.Parameters.AddWithValue("@companyCode", companyCode);
-                    //cmd.Parameters.AddWithValue("@Active", chkActive.Checked);
+                    cmd.Parameters.AddWithValue("@processid", ddlProcess.SelectedValue);
+                    cmd.Parameters.AddWithValue("@item", ddlItem.SelectedValue);
+                    cmd.Parameters.AddWithValue("@stdprod", txtstdProd.Text);
 
                     int createdby = 0;
                     if (Session["UserCode"] != null)
@@ -231,23 +236,22 @@ public partial class COSTING_ADD_StdProdMasterEntry : System.Web.UI.Page
             {
                 DataTable dtOld = CommonClasses.Execute("select * from  COSTING_STD_PROD_MASTER WHERE stdProdid='" + ViewState["stdProdid"].ToString() + "'");
 
-                string sql = @"UPDATE COSTING_ELEMENT_MASTER SET
-                       Name=@Name,  rate=@rate,unit=@unit, Active=@Active, type=@type
+                string sql = @"UPDATE COSTING_STD_PROD_MASTER SET
+                       processid=@processid,  item=@item,stdprod=@stdprod 
                        WHERE stdProdid=@stdProdid AND Esdelete=0";
                 using (SqlCommand cmd = new SqlCommand(sql, con, trans))
                 {
-                  
-                    cmd.Parameters.AddWithValue("@rate", txtstdProd.Text.Trim());
-                    cmd.Parameters.AddWithValue("@unit", ddlProcess.Text.Trim());
-                    cmd.Parameters.AddWithValue("@type", ddlItem.Text.Trim());
-                    cmd.Parameters.AddWithValue("@elementid", ViewState["elementid"]);
-                    //cmd.Parameters.AddWithValue("@Active", chkActive.Checked);
+                    cmd.Parameters.AddWithValue("@companyCode", companyCode);
+                    cmd.Parameters.AddWithValue("@processid", ddlProcess.SelectedValue);
+                    cmd.Parameters.AddWithValue("@item", ddlItem.SelectedValue);
+                    cmd.Parameters.AddWithValue("@stdprod", txtstdProd.Text);
+                    cmd.Parameters.AddWithValue("@stdProdid", ViewState["stdProdid"].ToString());
                     cmd.ExecuteNonQuery();
                     trans.Commit();
                     DataTable dtNew = CommonClasses.Execute("select * from  COSTING_STD_PROD_MASTER WHERE stdProdid='" + ViewState["stdProdid"].ToString() + "'");
 
-                    AuditTrail.SaveDifferences(con, trans, dtOld, dtNew, Session["UserCode"].ToString(), Session["UserName"].ToString(), "Element Master",
-               this.Page.Title, "COSTING_ELEMENT_MASTER", ViewState["elementid"].ToString());
+                    AuditTrail.SaveDifferences(con, trans, dtOld, dtNew, Session["UserCode"].ToString(), Session["UserName"].ToString(), "Std Prod Master",
+               this.Page.Title, "COSTING_STD_PROD_MASTER", ViewState["stdProdid"].ToString());
 
                 }
             }

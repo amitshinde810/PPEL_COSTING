@@ -10,8 +10,8 @@
     <!-- Core CSS -->
     <link href="<%= ResolveUrl("~/assets/plugins/font-awesome/css/font-awesome.min.css") %>"
         rel="stylesheet" type="text/css" />
-    <link href="<%= ResolveUrl("~/assets/plugins/bootstrap/css/bootstrap.min.css") %>"
-        rel="stylesheet" type="text/css" />
+    <link id="Link1" href="~/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet"
+        type="text/css" runat="server" />
     <link href="<%= ResolveUrl("~/assets/plugins/uniform/css/uniform.default.css") %>"
         rel="stylesheet" type="text/css" />
     <!-- Plugin CSS -->
@@ -41,7 +41,9 @@
 
     <script src="<%= ResolveUrl("~/assets/plugins/jquery.min.js") %>"></script>
 
-    <script src="<%= ResolveUrl("~/assets/plugins/select2/select2.js") %>"></script>
+    <script src="<%= ResolveUrl("~/assets/plugins/jquery-ui/jquery-ui-1.10.3.custom.min.js") %>"></script>
+
+    <script src="<%= ResolveUrl("~/assets/plugins/select2/select2.js") %>"></script> 
 
     <!-- Master Page CSS -->
     <style type="text/css">
@@ -292,8 +294,8 @@
                             </i>Element Master </a></li>
                             <li><a id="StdProd" href="~/COSTING/VIEW/StdProdMaster.aspx" runat="server"><i class="fa fa-circle-o">
                             </i>STD PROD Master</a></li>
-                            <li><a id="CM" href="~/COSTING/VIEW/CustomerMaster.aspx" runat="server"><i class="fa fa-circle-o">
-                            </i>Customer Master </a></li>
+                            <li><a id="CM" href="~/COSTING/VIEW/CustomerMaster.aspx" visible="false" runat="server">
+                                <i class="fa fa-circle-o"></i>Customer Master </a></li>
                             <li><a id="IM" href="~/COSTING/VIEW/ItemMaster.aspx" runat="server"><i class="fa fa-circle-o">
                             </i>Item Master </a></li>
                             <li><a id="ROUTE" href="~/COSTING/VIEW/Routing.aspx" runat="server"><i class="fa fa-circle-o">
@@ -327,7 +329,7 @@
             <!-- MOBILE MENU BUTTON -->
             <a href="#mobileMenu" class="navbar-toggle" data-toggle="collapse" data-target="#mobileMenu"
                 aria-label="Toggle navigation">
-                <img src="<%= ResolveUrl("~/assets/img/menu-toggler.png") %>" alt="Menu" />
+                <img id="Img1" src="~/assets/img/menu-toggler.png" alt="Menu" runat="server" />
             </a>
             <!-- USER MENU -->
             <ul class="nav navbar-nav pull-right">
