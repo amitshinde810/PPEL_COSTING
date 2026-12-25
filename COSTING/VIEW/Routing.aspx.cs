@@ -17,7 +17,7 @@ public partial class COSTING_VIEW_Routing : System.Web.UI.Page
     {
         if (!IsPostBack)
         {
-            right = CommonClasses.GetUserRightsForMenu(Convert.ToInt32(Session["UserCode"]).ToString(), "351");
+            right = CommonClasses.GetUserRightsForMenu(Convert.ToInt32(Session["UserCode"]).ToString(), "355");
             if (int.Parse(right.Substring(1, 1)) == 0)
             {
                 lblMsg.Text = "You Have No Rights For View";

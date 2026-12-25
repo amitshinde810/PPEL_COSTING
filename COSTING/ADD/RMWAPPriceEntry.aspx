@@ -15,12 +15,17 @@
         {
             cursor: pointer;
         }
+        .input-group .form-control
+        {
+            background-color: #fff;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="body" runat="Server">
     <!-- BEGIN CONTENT -->
     <div class="page-content-wrapper">
         <div class="page-content">
+            <!-- MESSAGE SECTION -->
             <div class="row">
                 <div class="col-md-12">
                     <div id="Avisos">
@@ -32,10 +37,9 @@
                     <asp:UpdatePanel ID="UpdatePanel27" runat="server">
                         <ContentTemplate>
                             <asp:Panel ID="PanelMsg" runat="server" Visible="false" Style="background-color: #feefb3;
-                                height: 50px; width: 100%; border: 1px solid #9f6000">
-                                <div style="vertical-align: middle; margin-top: 10px;">
-                                    <asp:Label ID="lblmsg" runat="server" Style="color: #9f6000; font-size: medium; font-weight: bold;
-                                        margin-top: 50px; margin-left: 10px;">
+                                min-height: 50px; width: 100%; border: 1px solid #9f6000;">
+                                <div style="padding: 12px;">
+                                    <asp:Label ID="lblmsg" runat="server" Style="color: #9f6000; font-size: medium; font-weight: bold;">
                                     </asp:Label>
                                 </div>
                             </asp:Panel>
@@ -47,9 +51,10 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="portlet box green">
+                        <!-- HEADER -->
                         <div class="portlet-title">
                             <div class="caption">
-                                <i class="fa fa-reorder"></i>Std Prod Master Entry
+                                <i class="fa fa-reorder"></i>WAP Price Entry
                             </div>
                             <div class="tools">
                                 <a href="javascript:;" class="collapse"></a>
@@ -57,59 +62,86 @@
                                 </asp:LinkButton>
                             </div>
                         </div>
-                        <!-- Page Body -->
+                        <!-- PAGE BODY -->
                         <div class="portlet-body form">
                             <div class="form-horizontal">
                                 <div class="form-body">
                                     <br />
                                     <!-- DATE SECTION -->
+                                    <asp:UpdatePanel ID="UpdatePanelDates" runat="server">
+                                        <ContentTemplate>
+                                            <!-- DATE SECTION -->
+                                            <div class="row">
+                                                <div class="form-group">
+                                                    <!-- FROM DATE -->
+                                                    <div class="col-md-2">
+                                                    </div>
+                                                    <label class="col-md-1 control-label">
+                                                        From Date
+                                                    </label>
+                                                    <div class="col-md-2">
+                                                        <div class="input-group">
+                                                            <asp:TextBox ID="txtFromDate" runat="server" CssClass="form-control datepicker" autocomplete="off">
+                                                            </asp:TextBox>
+                                                            <span class="input-group-addon datepicker-trigger"><i class="fa fa-calendar"></i>
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <!-- TO DATE -->
+                                                    <label class="col-md-1 control-label">
+                                                        To Date
+                                                    </label>
+                                                    <div class="col-md-2">
+                                                        <div class="input-group">
+                                                            <asp:TextBox ID="txtToDate" runat="server" CssClass="form-control datepicker" autocomplete="off">
+                                                            </asp:TextBox>
+                                                            <span class="input-group-addon datepicker-trigger"><i class="fa fa-calendar"></i>
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <asp:Button ID="btnSearch" runat="server" Text="Search" CssClass="btn btn-secondary"
+                                                            OnClick="btnSearch_Click" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </ContentTemplate>
+                                    </asp:UpdatePanel>
+                                    <hr />
                                     <div class="row">
                                         <div class="form-group">
-                                            <label class="col-md-2 control-label text-right">
-                                                From Date
-                                            </label>
-                                            <div class="col-md-3">
-                                                <asp:UpdatePanel ID="UpdatePanel5" runat="server">
+                                        <div class="col-md-2">
+                                        </div>
+                                            <div class="col-md-8">
+                                                <asp:UpdatePanel ID="UpdatePl1" runat="server">
                                                     <ContentTemplate>
-                                                        <div class="input-group">
-                                                            <asp:TextBox ID="txtFromDate" runat="server" CssClass="form-control datepicker" placeholder="dd MMM yyyy"
-                                                                TabIndex="6">
-                        </asp:TextBox>
-                                                            <span class="input-group-addon datepicker-trigger"><i class="fa fa-calendar"></i>
-                                                            </span>
-                                                        </div>
-                                                    </ContentTemplate>
-                                                </asp:UpdatePanel>
-                                            </div>
-                                            <label class="col-md-2 control-label text-right">
-                                                To Date
-                                            </label>
-                                            <div class="col-md-3">
-                                                <asp:UpdatePanel ID="UpdatePanel4" runat="server">
-                                                    <ContentTemplate>
-                                                        <div class="input-group">
-                                                            <asp:TextBox ID="txtToDate" runat="server" CssClass="form-control datepicker" placeholder="dd MMM yyyy"
-                                                                TabIndex="7" AutoPostBack="true" ValidationGroup="Save" MsgObrigatorio="To Date">
-                        </asp:TextBox>
-                                                            <span class="input-group-addon datepicker-trigger"><i class="fa fa-calendar"></i>
-                                                            </span>
-                                                        </div>
+                                                        <asp:GridView ID="gvProcess" runat="server" AutoGenerateColumns="False" CssClass="master-grid"
+                                                            DataKeyNames="I_CODE" EmptyDataText="No records found" Width="100%">
+                                                            <Columns>
+                                                                <asp:BoundField DataField="I_CODE" HeaderText="I_CODE" Visible="false"   />
+                                                                <asp:BoundField DataField="SrNo" HeaderText="SrNo" />
+                                                                <asp:BoundField DataField="ItemCode" HeaderText="ItemCode" />
+                                                                <asp:BoundField DataField="ItemName" HeaderText="ItemName" />
+                                                                <asp:BoundField DataField="Qty" HeaderText="Qty" />
+                                                                <asp:BoundField DataField="Amount" HeaderText="Amount" />
+                                                                <asp:BoundField DataField="WAP_Price" HeaderText="WAP_Price" />
+                                                            </Columns>
+                                                        </asp:GridView>
                                                     </ContentTemplate>
                                                 </asp:UpdatePanel>
                                             </div>
                                         </div>
                                     </div>
-                                    <hr />
                                 </div>
                             </div>
                             <!-- BUTTON AND POPUP SECTION -->
-                            <asp:UpdatePanel ID="UpdatePanel28" runat="server">
+                            <asp:UpdatePanel ID="UpdatePanel28" runat="server" UpdateMode="Conditional">
                                 <ContentTemplate>
-                                    <asp:LinkButton ID="CheckCondition" runat="server" BackColor="" CssClass="formlabel">
+                                    <asp:LinkButton ID="CheckCondition" runat="server" CssClass="formlabel" Style="display: none;">
                                     </asp:LinkButton>
+                                    <!-- MODAL POPUP -->
                                     <cc1:ModalPopupExtender ID="ModalPopupPrintSelection" runat="server" BackgroundCssClass="modalBackground"
-                                        OnOkScript="oknumber()" OnCancelScript="oncancel()" DynamicServicePath="" Enabled="True"
-                                        PopupControlID="popUpPanel5" TargetControlID="CheckCondition">
+                                        PopupControlID="popUpPanel5" TargetControlID="CheckCondition" Enabled="True">
                                     </cc1:ModalPopupExtender>
                                     <asp:Panel ID="popUpPanel5" runat="server" Style="display: none;">
                                         <div class="portlet box blue">
@@ -123,17 +155,16 @@
                                                     <div class="form-body">
                                                         <div class="row">
                                                             <label class="col-md-12 control-label">
-                                                                Do you want to cancel record ?
+                                                                Do you want to cancel record?
                                                             </label>
                                                         </div>
+                                                        <br />
                                                         <div class="row">
                                                             <div class="col-md-offset-3 col-md-9">
-                                                                <asp:LinkButton ID="Button5" CssClass="btn blue" TabIndex="26" runat="server" Visible="true"
-                                                                    OnClick="btnOk_Click">
+                                                                <asp:LinkButton ID="Button5" CssClass="btn blue" runat="server" OnClick="btnOk_Click">
                                                                     Yes
                                                                 </asp:LinkButton>
-                                                                <asp:LinkButton ID="Button6" CssClass="btn default" TabIndex="28" runat="server"
-                                                                    OnClick="btnCancel1_Click">
+                                                                <asp:LinkButton ID="Button6" CssClass="btn default" runat="server" OnClick="btnCancel1_Click">
                                                                     No
                                                                 </asp:LinkButton>
                                                             </div>
@@ -149,13 +180,15 @@
                                             <asp:LinkButton ID="btnSubmit" CssClass="btn green" TabIndex="16" runat="server"
                                                 OnClick="btnSubmit_Click">
 
-                                                <i class="fa fa-check-square"></i> Save
+                                                <i class="fa fa-check-square"></i>
+                                                Save
 
                                             </asp:LinkButton>
                                             <asp:LinkButton ID="btnCancel" CssClass="btn default" TabIndex="17" runat="server"
                                                 OnClick="btnCancel_Click">
 
-                                                <i class="fa fa-refresh"></i> Cancel
+                                                <i class="fa fa-refresh"></i>
+                                                Cancel
 
                                             </asp:LinkButton>
                                         </div>
@@ -169,64 +202,74 @@
         </div>
     </div>
     <!-- END PAGE CONTENT -->
-    
-
-    <!-- PAGE JAVASCRIPT -->
+    <!-- DATEPICKER JAVASCRIPT -->
 
     <script type="text/javascript">
 
         function InitializeDatePicker() {
 
-            $('.datepicker').each(function() {
+            if (typeof jQuery === "undefined" ||
+            typeof jQuery.fn.datepicker !== "function") {
+                if (window.console) {
+                    console.error("jQuery UI DatePicker is not loaded.");
+                }
+                return;
+            }
+
+            $(".datepicker").each(function() {
 
                 var obj = $(this);
 
-                if (obj.hasClass('hasDatepicker')) {
-                    obj.datepicker('destroy');
+                if (obj.hasClass("hasDatepicker")) {
+                    obj.datepicker("destroy");
                 }
 
                 obj.datepicker({
-                    dateFormat: 'dd M yy',
+                    dateFormat: "dd M yy",
                     changeMonth: true,
                     changeYear: true,
-                    yearRange: '2020:2035',
-                    showAnim: 'slideDown',
-                    showButtonPanel: true
+                    yearRange: "2020:2035",
+                    showAnim: "slideDown",
+                    showButtonPanel: true,
+                    beforeShow: function(input, inst) {
+                        setTimeout(function() {
+                            inst.dpDiv.css("z-index", 999999);
+                        }, 0);
+                    }
                 });
 
             });
 
         }
 
-
-        // Initial load and every UpdatePanel refresh
-
-        Sys.Application.add_load(function() {
-
+        // Initial page load
+        $(document).ready(function() {
             InitializeDatePicker();
+        });
+
+        // After UpdatePanel postback
+        if (typeof Sys !== "undefined" &&
+        Sys.Application) {
+
+            Sys.Application.add_load(function() {
+                InitializeDatePicker();
+            });
+
+        }
+
+        // Calendar icon click
+        $(document).off("click.wapDate", ".datepicker-trigger")
+        .on("click.wapDate", ".datepicker-trigger", function(e) {
+
+            e.preventDefault();
+
+            $(this)
+                .closest(".input-group")
+                .find(".datepicker")
+                .datepicker("show");
 
         });
 
-
-        // Open calendar on textbox click
-
-        $(document).on('click', '.datepicker', function() {
-
-            $(this).datepicker('show');
-
-        });
-
-
-        // Open calendar on icon click
-
-        $(document).on('click', '.datepicker-trigger', function() {
-
-            $(this).closest('.input-group')
-               .find('.datepicker')
-               .datepicker('show');
-
-        });
-
-</script>
+    </script>
 
 </asp:Content>

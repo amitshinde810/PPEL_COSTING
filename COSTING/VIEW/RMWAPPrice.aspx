@@ -164,24 +164,30 @@
         </div>
         <asp:Label ID="lblMsg" runat="server" ForeColor="Red"></asp:Label>
         <asp:GridView ID="gvProcess" runat="server" AutoGenerateColumns="False" CssClass="master-grid"
-            DataKeyNames="routingId" OnRowCommand="gvProcess_RowCommand" EmptyDataText="No records found"
+            DataKeyNames="wapId" OnRowCommand="gvProcess_RowCommand" EmptyDataText="No records found"
             Width="100%">
             <Columns>
-                <asp:BoundField DataField="routingId" HeaderText="Process ID" Visible="false" />
+                <asp:BoundField DataField="wapId" HeaderText="Process ID" Visible="false" />
                 <asp:BoundField DataField="SrNo" HeaderText="SrNo" />
-                <asp:BoundField DataField="I_CODENO" HeaderText="Item" />
+                <asp:BoundField DataField="fdate" HeaderText="From Date" DataFormatString="{0:dd-MM-yyyy}" />
+                <asp:BoundField DataField="tdate" HeaderText="To Date" DataFormatString="{0:dd-MM-yyyy}" />
+                <asp:TemplateField HeaderText="Active">
+                    <ItemTemplate>
+                        <%# Convert.ToBoolean(Eval("Active")) ? "Yes" : "No" %>
+                    </ItemTemplate>
+                </asp:TemplateField>
                 <asp:BoundField DataField="companyCode" HeaderText="Company Code" Visible="false" />
                 <asp:BoundField DataField="createddate" HeaderText="Created Date" DataFormatString="{0:dd-MM-yyyy HH:mm}" />
                 <asp:BoundField DataField="createdby" HeaderText="Created By" Visible="false" />
                 <asp:TemplateField HeaderText="Action">
                     <ItemTemplate>
-                        <asp:LinkButton ID="lnkView" runat="server" Text="View" CommandName="VIEW" CommandArgument='<%# Eval("routingId") %>' />
+                        <asp:LinkButton ID="lnkView" runat="server" Text="View" CommandName="VIEW" CommandArgument='<%# Eval("wapId") %>' />
                         &nbsp;|&nbsp;
-                        <asp:LinkButton ID="lnkEdit" runat="server" Text="Edit" CommandName="PROCESS_EDIT"
-                            CommandArgument='<%# Eval("routingId") %>' />
-                        &nbsp;|&nbsp;
+                        <asp:LinkButton ID="lnkEdit" runat="server" Text="Edit" CommandName="PROCESS_EDIT" Visible="false"
+                            CommandArgument='<%# Eval("wapId") %>' Enabled='<%# Convert.ToBoolean(Eval("Active")) %>' />
+                         
                         <asp:LinkButton ID="lnkDelete" runat="server" Text="Delete" CommandName="PROCESS_DELETE"
-                            CommandArgument='<%# Eval("routingId") %>' OnClientClick="return confirm('Are you sure you want to delete this process?');" />
+                            CommandArgument='<%# Eval("wapId") %>' OnClientClick="return confirm('Are you sure you want to delete this process?');" />
                     </ItemTemplate>
                 </asp:TemplateField>
             </Columns>

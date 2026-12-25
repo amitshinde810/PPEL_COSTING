@@ -17,7 +17,7 @@ public partial class COSTING_VIEW_RMWAPPrice : System.Web.UI.Page
     {
         if (!IsPostBack)
         {
-            right = CommonClasses.GetUserRightsForMenu(Convert.ToInt32(Session["UserCode"]).ToString(), "351");
+            right = CommonClasses.GetUserRightsForMenu(Convert.ToInt32(Session["UserCode"]).ToString(), "356");
             if (int.Parse(right.Substring(1, 1)) == 0)
             {
                 lblMsg.Text = "You Have No Rights For View";
@@ -29,15 +29,15 @@ public partial class COSTING_VIEW_RMWAPPrice : System.Web.UI.Page
 
     void BindGrid()
     {
-        string sql = "SELECT  ROW_NUMBER() OVER (ORDER BY routingId DESC) AS SrNo, routingId, COSTING_ROUTING_MASTER.createddate,  I_CODENO +' '+I_NAME AS I_CODENO, Item,COSTING_ROUTING_MASTER.companyCode,  COSTING_ROUTING_MASTER.modify,   COSTING_ROUTING_MASTER.createdby ,UM_NAME ,I_NAME  " +
-                     "FROM COSTING_ROUTING_MASTER INNER JOIN USER_MASTER ON UM_CODE=COSTING_ROUTING_MASTER.createdby   INNER JOIN ITEM_MASTER ON I_CODE=Item      WHERE COSTING_ROUTING_MASTER.Esdelete=0  ";
+        string sql = "SELECT  ROW_NUMBER() OVER (ORDER BY wapId DESC) AS SrNo, wapId, COSTING_RM_WAP_MASTER.createddate,Active, fdate, tdate, COSTING_RM_WAP_MASTER.companyCode,  COSTING_RM_WAP_MASTER.modify,   COSTING_RM_WAP_MASTER.createdby ,UM_NAME    " +
+                     "FROM COSTING_RM_WAP_MASTER INNER JOIN USER_MASTER ON UM_CODE=COSTING_RM_WAP_MASTER.createdby        WHERE COSTING_RM_WAP_MASTER.Esdelete=0  ";
 
         if (txtSearch.Text.Trim() != "")
         {
-            sql = "  AND (Name LIKE @Search OR   I_NAME LIKE @Search) ";
+            sql = "  AND (tdate LIKE @Search OR   fdate LIKE @Search  OR   UM_NAME LIKE @Search) ";
         }
 
-        sql = sql + " ORDER BY COSTING_ROUTING_MASTER.routingId DESC ";
+        sql = sql + " ORDER BY COSTING_RM_WAP_MASTER.wapId DESC ";
         using (SqlConnection con = new SqlConnection(conString))
         using (SqlCommand cmd = new SqlCommand(sql, con))
         {
@@ -137,7 +137,7 @@ public partial class COSTING_VIEW_RMWAPPrice : System.Web.UI.Page
     {
         using (SqlConnection con = new SqlConnection(conString))
         using (SqlCommand cmd = new SqlCommand(
-            "UPDATE COSTING_ROUTING_MASTER SET Esdelete=1 WHERE routingId=@id", con))
+            "UPDATE COSTING_RM_WAP_MASTER SET Esdelete=1 WHERE wapId=@id", con))
         {
             cmd.Parameters.AddWithValue("@id", processid);
             con.Open();

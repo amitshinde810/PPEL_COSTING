@@ -1,27 +1,23 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
+using System.Globalization;
 using System.Web.UI;
-using System.Web.UI.WebControls;
-using System.Data;
 using System.Data.SqlClient;
+using System.Data;
 using System.Configuration;
+using System.Web.UI.WebControls;
 
 public partial class COSTING_ADD_RMWAPPriceEntry : System.Web.UI.Page
 {
-    string conString = ConfigurationManager.ConnectionStrings["CONNECT_TO_ERP"].ConnectionString;
     string mode = "";
-
+    static string right = "";
+    private readonly DatabaseAccessLayer DL_DBAccess = new DatabaseAccessLayer();
+    string conString = ConfigurationManager.ConnectionStrings["CONNECT_TO_ERP"].ConnectionString;
     protected void Page_Load(object sender, EventArgs e)
     {
         mode = Request.QueryString["mode"];
-
         if (!IsPostBack)
         {
-            lblmsg.Text = ""; PanelMsg.Visible = false;
-            loadunit();
-            loadplant();
+            SetDefaultDates();
             if (mode == "ADD")
             {
             }
@@ -32,10 +28,10 @@ public partial class COSTING_ADD_RMWAPPriceEntry : System.Web.UI.Page
                     LoadData(Request.QueryString["id"]);
                 }
             }
+
             SetMode();
         }
     }
-
     void SetMode()
     {
         if (mode == "ADD")
@@ -53,29 +49,79 @@ public partial class COSTING_ADD_RMWAPPriceEntry : System.Web.UI.Page
             lblmsg.Text = "View WAP Price";
             btnSubmit.Visible = false;
 
-            
+
         }
     }
 
-    void loadunit()
+    // DEFAULT DATES
+    private void SetDefaultDates()
     {
-        DataTable dt = new DataTable();
-        dt = CommonClasses.Execute("SELECT PROCESSID,NAME FROM COSTING_PROCESS_MASTER WHERE ESDELETE=0 AND ACTIVE=1");
-        
+        txtFromDate.Text = DateTime.Now.ToString("dd MMM yyyy", CultureInfo.InvariantCulture);
+
+        txtToDate.Text = DateTime.Now.ToString("dd MMM yyyy", CultureInfo.InvariantCulture);
+        txtFromDate.Enabled = false;
+        txtToDate.Enabled = false;
+        PanelMsg.Visible = false;
     }
 
-    void loadplant()
-    {
-        DataTable dt = new DataTable();
-        dt = CommonClasses.Execute("select I_CODE,I_CODENO +' '+I_NAME  AS I_CODENO from ITEM_MASTER where I_CAT_CODE=-2147483648  AND ES_DELETE=0  ");
-        
 
+    // SAVE BUTTON
+    protected void btnSubmit_Click(object sender, EventArgs e)
+    {
+        DateTime FromDate;
+        DateTime ToDate;
+
+        bool IsFromDateValid = DateTime.TryParseExact(txtFromDate.Text.Trim(), "dd MMM yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out FromDate);
+
+        bool IsToDateValid = DateTime.TryParseExact(txtToDate.Text.Trim(), "dd MMM yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out ToDate);
+
+
+        // VALIDATE FROM DATE
+        if (!IsFromDateValid)
+        {
+            ShowMessage("Please select valid From Date.");
+            return;
+        }
+
+
+        // VALIDATE TO DATE
+        if (!IsToDateValid)
+        {
+            ShowMessage("Please select valid To Date.");
+            return;
+        }
+
+
+        // VALIDATE DATE RANGE
+        if (FromDate > ToDate)
+        {
+            ShowMessage("From Date cannot be greater than To Date.");
+            return;
+        }
+
+
+        // SAVE YOUR DATABASE RECORD HERE
+        // Example:
+        //
+        // SaveWAPPrice(FromDate, ToDate);
+
+        int companyCode = Convert.ToInt32(Session["CompanyCode"]);
+        if (mode == "ADD")
+        {
+            InsertData(companyCode);
+        }
+        else if (mode == "EDIT")
+        {
+            UpdateData(companyCode);
+        }
 
     }
 
     void LoadData(string id)
     {
-        string sql = "SELECT * FROM COSTING_ROUTING_MASTER WHERE routingId=@id AND Esdelete=0";
+        string sql = "SELECT * FROM COSTING_RM_WAP_MASTER WHERE wapId=@id AND Esdelete=0";
+
+        string sqlDetails = "select  ROW_NUMBER() OVER (ORDER BY I_CODENO) AS SrNo,	I_CODE, I_CODENO AS 	ItemCode, I_NAME AS 	ItemName ,   	Qty,	Amount,  rate AS 	WAP_Price  FROM COSTING_RM_WAP_MASTER INNER JOIN  COSTING_RM_WAP_DETAIL on COSTING_RM_WAP_MASTER.wapId=COSTING_RM_WAP_DETAIL.wapId INNER JOIN ITEM_MASTER ON I_CODE=Item WHERE COSTING_RM_WAP_MASTER.wapId='" + id + "' AND Esdelete=0";
 
         using (SqlConnection con = new SqlConnection(conString))
         using (SqlCommand cmd = new SqlCommand(sql, con))
@@ -88,10 +134,13 @@ public partial class COSTING_ADD_RMWAPPriceEntry : System.Web.UI.Page
 
             if (dr.Read())
             {
-                ViewState["routingId"] = dr["routingId"].ToString();
+                ViewState["wapId"] = dr["wapId"].ToString();
+                txtFromDate.Text = Convert.ToDateTime(dr["fdate"]).ToString("dd MMM yyyy", CultureInfo.InvariantCulture);
+                txtToDate.Text = Convert.ToDateTime(dr["tdate"]).ToString("dd MMM yyyy", CultureInfo.InvariantCulture);
 
-
-                
+                DataTable dtDetail = CommonClasses.Execute(sqlDetails);
+                gvProcess.DataSource = dtDetail;
+                gvProcess.DataBind();
                 //chkActive.Checked = Convert.ToBoolean(dr["Active"]);
             }
             else
@@ -102,59 +151,6 @@ public partial class COSTING_ADD_RMWAPPriceEntry : System.Web.UI.Page
             dr.Close();
         }
     }
-
-    protected void btnSubmit_Click(object sender, EventArgs e)
-    {
-
-
-
-
-        
-        int companyCode = Convert.ToInt32(Session["CompanyCode"]);
-        if (IsExists(companyCode))
-        {
-            lblmsg.Text = "Item Name is already exists.";
-            PanelMsg.Visible = true;
-            return;
-        }
-
-        if (mode == "ADD")
-        {
-            InsertData(companyCode);
-        }
-        else if (mode == "EDIT")
-        {
-            UpdateData(companyCode);
-        }
-    }
-    bool IsExists(int companyCode)
-    {
-        string sql = @"SELECT COUNT(*)
-                   FROM COSTING_ROUTING_MASTER
-                   WHERE   item=@item
-                   AND companyCode = @companyCode
-                   AND Esdelete = 0";
-
-        if (mode == "EDIT")
-        {
-            sql += " AND routingId <> @routingId";
-        }
-
-        using (SqlConnection con = new SqlConnection(conString))
-        using (SqlCommand cmd = new SqlCommand(sql, con))
-        {
-            cmd.Parameters.AddWithValue("@companyCode", companyCode);
-           // cmd.Parameters.AddWithValue("@item", ddlItem.SelectedValue);
-            if (mode == "EDIT")
-            {
-                cmd.Parameters.AddWithValue("@routingId", Convert.ToInt32(ViewState["routingId"]));
-            }
-
-            con.Open();
-
-            return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
-        }
-    }
     void InsertData(int companyCode)
     {
         using (SqlConnection con = new SqlConnection(conString))
@@ -163,26 +159,58 @@ public partial class COSTING_ADD_RMWAPPriceEntry : System.Web.UI.Page
             SqlTransaction trans = con.BeginTransaction();
             try
             {
-                string sql = @"INSERT INTO COSTING_ROUTING_MASTER
-                       ( Item,processid,companyCode,  Esdelete, modify, Active, createdby)
-                       VALUES
-                       ( @item,@processid,@companyCode , 0, 0, 1, @createdby)";
-
-
-                
-
+                string sql = @"INSERT INTO COSTING_RM_WAP_MASTER ( fdate,tdate,companyCode,  Esdelete, modify, Active, createdby) OUTPUT INSERTED.wapId
+                                                         VALUES  ( @fdate,@tdate,@companyCode , 0, 0, 1, @createdby)";
+                int wapId = 0;
                 using (SqlCommand cmd = new SqlCommand(sql, con, trans))
                 {
                     cmd.Parameters.AddWithValue("@companyCode", companyCode);
-                   
+                    cmd.Parameters.AddWithValue("@fdate", txtFromDate.Text);
+                    cmd.Parameters.AddWithValue("@tdate", txtToDate.Text);
                     int createdby = 0;
                     if (Session["UserCode"] != null)
                         int.TryParse(Session["UserCode"].ToString(), out createdby);
 
                     cmd.Parameters.AddWithValue("@createdby", createdby);
+                    wapId = Convert.ToInt32(cmd.ExecuteScalar());
+                    string detailSql = @" INSERT INTO COSTING_RM_WAP_DETAIL  ( wapId,  Item,  qty, amount,  rate   )
+                                            VALUES   ( @wapId,  @Item,  @qty,  @amount,  @rate  )";
 
-                    cmd.ExecuteNonQuery();
+                    foreach (GridViewRow row in gvProcess.Rows)
+                    {
+                        if (row.RowType == DataControlRowType.DataRow)
+                        {
+                            // Read GridView BoundField values
+                            int I_CODE = Convert.ToInt32(gvProcess.DataKeys[row.RowIndex].Value);
+
+                            decimal qty = Convert.ToDecimal(Server.HtmlDecode(row.Cells[4].Text));
+
+                            decimal amount = Convert.ToDecimal(Server.HtmlDecode(row.Cells[5].Text));
+
+                            decimal rate = Convert.ToDecimal(Server.HtmlDecode(row.Cells[6].Text));
+
+                            using (SqlCommand cmdDetail = new SqlCommand(detailSql, con, trans))
+                            {
+                                cmdDetail.Parameters.AddWithValue("@wapId", wapId);
+                                cmdDetail.Parameters.AddWithValue("@Item", I_CODE);
+                                cmdDetail.Parameters.AddWithValue("@qty", qty);
+                                cmdDetail.Parameters.AddWithValue("@amount", amount);
+                                cmdDetail.Parameters.AddWithValue("@rate", rate);
+
+                                cmdDetail.ExecuteNonQuery();
+                            }
+                        }
+                    }
+                    string updateSql = @"  UPDATE COSTING_RM_WAP_MASTER  SET Active = 0 WHERE wapId <> @wapId ";
+
+                    using (SqlCommand updatecmd = new SqlCommand(updateSql, con, trans))
+                    {
+                        updatecmd.Parameters.AddWithValue("@wapId", wapId);
+                        updatecmd.ExecuteNonQuery();
+                    }
+                    // STEP 3: COMMIT TRANSACTION
                     trans.Commit();
+
                 }
             }
 
@@ -205,25 +233,52 @@ public partial class COSTING_ADD_RMWAPPriceEntry : System.Web.UI.Page
             SqlTransaction trans = con.BeginTransaction();
             try
             {
-                DataTable dtOld = CommonClasses.Execute("select * from  COSTING_ROUTING_MASTER WHERE routingId='" + ViewState["routingId"].ToString() + "'");
+                DataTable dtOld = CommonClasses.Execute("select   	Item,    	Qty,	Amount,  rate AS 	WAP_Price  FROM COSTING_RM_WAP_MASTER INNER JOIN  COSTING_RM_WAP_DETAIL on COSTING_RM_WAP_MASTER.wapId=COSTING_RM_WAP_DETAIL.wapId WHERE    Esdelete=0   AND  COSTING_RM_WAP_MASTER.wapId='" + ViewState["wapId"].ToString() + "'");
 
-                
+                string updateSql = @"  delete from COSTING_RM_WAP_DETAIL  WHERE wapId = @wapId ";
 
-                string sql = @"UPDATE COSTING_ROUTING_MASTER SET
-                       processid=@processid,  item=@item 
-                       WHERE routingId=@routingId AND Esdelete=0";
-                using (SqlCommand cmd = new SqlCommand(sql, con, trans))
+                using (SqlCommand updatecmd = new SqlCommand(updateSql, con, trans))
                 {
-                    cmd.Parameters.AddWithValue("@companyCode", companyCode); 
-                    cmd.Parameters.AddWithValue("@routingId", ViewState["routingId"].ToString());
-                    cmd.ExecuteNonQuery();
-                    trans.Commit();
-                    DataTable dtNew = CommonClasses.Execute("select * from  COSTING_ROUTING_MASTER WHERE routingId='" + ViewState["routingId"].ToString() + "'");
-
-                    AuditTrail.SaveDifferences(con, trans, dtOld, dtNew, Session["UserCode"].ToString(), Session["UserName"].ToString(), "Routing Master",
-               this.Page.Title, "COSTING_ROUTING_MASTER", ViewState["routingId"].ToString());
-
+                    updatecmd.Parameters.AddWithValue("@wapId", ViewState["wapId"].ToString());
+                    updatecmd.ExecuteNonQuery();
                 }
+
+                string detailSql = @" INSERT INTO COSTING_RM_WAP_DETAIL  ( wapId,  Item,  qty, amount,  rate   )    VALUES   ( @wapId,  @Item,  @qty,  @amount,  @rate  )";
+
+                foreach (GridViewRow row in gvProcess.Rows)
+                {
+                    if (row.RowType == DataControlRowType.DataRow)
+                    {
+                        // Read GridView BoundField values
+                        int I_CODE = Convert.ToInt32(gvProcess.DataKeys[row.RowIndex].Value);
+
+                        decimal qty = Convert.ToDecimal(Server.HtmlDecode(row.Cells[4].Text));
+
+                        decimal amount = Convert.ToDecimal(Server.HtmlDecode(row.Cells[5].Text));
+
+                        decimal rate = Convert.ToDecimal(Server.HtmlDecode(row.Cells[6].Text));
+
+                        using (SqlCommand cmdDetail = new SqlCommand(detailSql, con, trans))
+                        {
+                            cmdDetail.Parameters.AddWithValue("@wapId", ViewState["wapId"].ToString());
+                            cmdDetail.Parameters.AddWithValue("@Item", I_CODE);
+                            cmdDetail.Parameters.AddWithValue("@qty", qty);
+                            cmdDetail.Parameters.AddWithValue("@amount", amount);
+                            cmdDetail.Parameters.AddWithValue("@rate", rate);
+
+                            cmdDetail.ExecuteNonQuery();
+                        }
+                    }
+                }
+
+
+
+                trans.Commit();
+                DataTable dtNew = CommonClasses.Execute("select   	Item,    	Qty,	Amount,  rate AS 	WAP_Price  FROM COSTING_RM_WAP_MASTER INNER JOIN  COSTING_RM_WAP_DETAIL on COSTING_RM_WAP_MASTER.wapId=COSTING_RM_WAP_DETAIL.wapId WHERE    Esdelete=0   AND  COSTING_RM_WAP_MASTER.wapId='" + ViewState["wapId"].ToString() + "'");
+
+                AuditTrail.SaveDifferences(con, trans, dtOld, dtNew, Session["UserCode"].ToString(), Session["UserName"].ToString(), "RM WAP Price Master", this.Page.Title, "COSTING_RM_WAP_MASTER", ViewState["wapId"].ToString());
+
+
             }
             catch
             {
@@ -234,24 +289,61 @@ public partial class COSTING_ADD_RMWAPPriceEntry : System.Web.UI.Page
         Response.Redirect("~/COSTING/VIEW/RMWAPPrice.aspx");
     }
 
+    // CANCEL BUTTON
     protected void btnCancel_Click(object sender, EventArgs e)
     {
-        Response.Redirect("~/COSTING/VIEW/RMWAPPrice.aspx");
+        ModalPopupPrintSelection.Show();
     }
 
-    #region btnClose_Click
-    protected void btnClose_Click(object sender, EventArgs e)
-    {
 
-    }
-    #endregion btnClose_Click
-
+    // CONFIRM CANCEL
     protected void btnOk_Click(object sender, EventArgs e)
     {
-
+        SetDefaultDates();
+        UpdatePanelDates.Update();
+        UpdatePanel27.Update();
     }
+
+
+    // CLOSE CANCEL POPUP
     protected void btnCancel1_Click(object sender, EventArgs e)
     {
+        ModalPopupPrintSelection.Hide();
+    }
+
+
+    // CLOSE PAGE
+    protected void btnClose_Click(object sender, EventArgs e)
+    {
+        Response.Redirect("~/Default.aspx");
+    }
+
+
+    // DISPLAY MESSAGE
+    private void ShowMessage(string Message)
+    {
+        lblmsg.Text = Message;
+        PanelMsg.Visible = true;
+        UpdatePanel27.Update();
+    }
+
+    protected void btnSearch_Click(object sender, EventArgs e)
+    {
+        BindGrid();
+    }
+    void BindGrid()
+    {
+        SqlParameter[] par1 = new SqlParameter[3];
+        par1[0] = new SqlParameter("@type", "WAP");
+        par1[1] = new SqlParameter("@OpeningDate", Convert.ToDateTime(txtFromDate.Text).ToString("dd/MMM/yyyy"));
+        par1[2] = new SqlParameter("@Enddate", Convert.ToDateTime(txtToDate.Text).ToString("dd/MMM/yyyy"));
+
+
+
+        DataTable dt = DL_DBAccess.SelectData("getRawPurchaseData", par1) ?? new DataTable();
+
+        gvProcess.DataSource = dt;
+        gvProcess.DataBind();
+
     }
 }
-
