@@ -65,7 +65,7 @@ public partial class COSTING_VIEW_ProcessMaster : System.Web.UI.Page
         }
         else
         {
-            Response.Redirect("~/COSTING/ADD/AddProcessCost.aspx?mode=ADD");
+            Response.Redirect("~/COSTING/ADD/ProcessMasterEntry.aspx?mode=ADD");
         }
 
     }
@@ -99,7 +99,7 @@ public partial class COSTING_VIEW_ProcessMaster : System.Web.UI.Page
                 }
                 else
                 {
-                    Response.Redirect("~/COSTING/ADD/AddProcessCost.aspx?mode=VIEW&id=" + processid, false);
+                    Response.Redirect("~/COSTING/ADD/ProcessMasterEntry.aspx?mode=VIEW&id=" + processid, false);
                 }
 
             }
@@ -112,7 +112,7 @@ public partial class COSTING_VIEW_ProcessMaster : System.Web.UI.Page
                 }
                 else
                 {
-                    Response.Redirect("~/COSTING/ADD/AddProcessCost.aspx?mode=EDIT&id=" + processid, false);
+                    Response.Redirect("~/COSTING/ADD/ProcessMasterEntry.aspx?mode=EDIT&id=" + processid, false);
                 }
 
             }
