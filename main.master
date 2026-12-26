@@ -317,8 +317,10 @@
                         class="fa fa-exchange"></i>Transaction <i class="fa fa-angle-down menu-arrow"></i>
                     </a>
                         <ul class="submenu">
-                            <li><a id="A2" href="~/Masters/ADD/PurchaseDefault.aspx" runat="server"><i class="fa fa-circle-o">
-                            </i>Transaction Home </a></li>
+                            <li><a id="ProcessCost" href="COSTING/VIEW/ViewProcessCost.aspx" runat="server"><i
+                                class="fa fa-circle-o"></i>Daily Process Cost </a></li>
+                            <li><a id="ElementCost" href="~/COSTING/VIEW/ViewElementCost.aspx" runat="server"><i
+                                class="fa fa-circle-o"></i>Daily Element Cost </a></li>
                             <!-- Add your actual transaction page links here -->
                         </ul>
                     </li>

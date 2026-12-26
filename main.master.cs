@@ -65,6 +65,18 @@ public partial class main : System.Web.UI.MasterPage
                 {
                     RMWAP.Visible = false; ;
                 }
+
+                string ProcessEntry = CommonClasses.GetUserRightsForMenu(Convert.ToInt32(Session["UserCode"]).ToString(), "357");
+                if (ProcessEntry == "0000000" || ProcessEntry == "0111111")
+                {
+                    ProcessCost.Visible = false; ;
+                }
+
+                string elementCost = CommonClasses.GetUserRightsForMenu(Convert.ToInt32(Session["UserCode"]).ToString(), "358");
+                if (elementCost == "0000000" || elementCost == "0111111")
+                {
+                    ElementCost.Visible = false; ;
+                }
             }
         }
     }

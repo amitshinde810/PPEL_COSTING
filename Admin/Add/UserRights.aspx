@@ -151,7 +151,7 @@
                                                                 AutoPostBack="True" CssClass="select2" Width="100%" OnSelectedIndexChanged="ddlModuleName_SelectedIndexChanged1">
                                                                 <asp:ListItem Value="0"> Select</asp:ListItem>
                                                                 <asp:ListItem Value="1"> Administrator</asp:ListItem>
-                                                                <asp:ListItem Value="2">Master</asp:ListItem>
+                                                                <%--<asp:ListItem Value="2">Master</asp:ListItem>
                                                                 <asp:ListItem Value="3">Purchase</asp:ListItem>
                                                                 <asp:ListItem Value="4">Store</asp:ListItem>
                                                                 <asp:ListItem Value="5">Sales</asp:ListItem>
@@ -166,7 +166,7 @@
                                                                 <asp:ListItem Value="14">QMS</asp:ListItem>
                                                                 <asp:ListItem Value="17">NPD</asp:ListItem>
                                                                 <asp:ListItem Value="18">TRIAL</asp:ListItem>
-                                                                <asp:ListItem Value="19">PROJECT</asp:ListItem>
+                                                                <asp:ListItem Value="19">PROJECT</asp:ListItem>--%>
                                                                 <asp:ListItem Value="20">COSTING</asp:ListItem>
                                                             </asp:DropDownList>
                                                         </ContentTemplate>
